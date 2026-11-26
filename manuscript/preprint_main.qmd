@@ -1,0 +1,443 @@
+---
+title: "Groundwater Management through Quotas: Economic and Water-Use Implications of Design Choices"
+author:
+  - name: "Taro Mieno^a^"
+    orcid: 0000-0002-0614-0771
+    corresponding: true
+    affiliations:
+      - ref: unl-ae
+  - name: "Timothy Foster^b^"
+    orcid: 0000-0001-9594-1556
+    affiliations:
+      - ref: manchester
+  - name: "Nicholas Brozovic^a,c^"
+    orcid: 0000-0002-2218-4934
+    affiliations:
+      - ref: unl-ae
+      - ref: dwfi
+  - name: "Renata Rimsaite^a,c^"
+    orcid: 0000-0001-6985-8601
+    affiliations:
+      - ref: unl-ae
+      - ref: dwfi
+author-meta: "Taro Mieno; Timothy Foster; Nicholas Brozovic; Renata Rimsaite"
+affiliations:
+  - id: unl-ae
+    name: University of Nebraska-Lincoln
+    department: Department of Agricultural Economics
+    city: Lincoln
+    region: NE
+    postal-code: "68583"
+    country: USA
+  - id: manchester
+    name: The University of Manchester
+    department: Department of Civil Engineering
+    city: Manchester
+    postal-code: M13 9PL
+    country: UK
+  - id: dwfi
+    name: University of Nebraska-Lincoln
+    department: Robert B. Daugherty Water for Food Global Institute
+    city: Lincoln
+    region: NE
+    postal-code: "68588"
+    country: USA
+abstract: "Quotas are among the most widely used tools for limiting groundwater pumping for irrigation, yet their designs differ in how long each allocation lasts, whether unused quota carries over, and how overuse is penalized. We build a dynamic model of a farmer's irrigation decisions under uncertain weather, calibrated to irrigated corn in southwest Nebraska, USA, and simulate 2,088 quota designs. At any level of average water use, designs with full carry-over cost farmers the least, and long-run use under them converges to the annual quota, so regulators can set the quota at the conservation target. Allocation period length and penalties mainly affect the first 10 to 20 years, and initial quota endowments reduce these early costs. Full carry-over shifts year-to-year variability from farm profit to pumping: profit becomes more stable, while pumping rises in dry years. The magnitudes are specific to Nebraska, but the mechanisms apply to quota systems generally."
+format:
+  pdf:
+    keep-tex: true
+crossref:
+  fig-prefix: "Fig."
+  tbl-prefix: "Table"
+execute:
+  echo: false
+bibliography: DRA.bib
+csl: nature.csl
+---
+
+```{r}
+#| label: package
+#| include: false
+
+library(dplyr)
+library(data.table)
+library(ggplot2)
+library(ggthemes)
+library(flextable)
+```
+
+**Affiliations:** ^a^Department of Agricultural Economics, University of Nebraska-Lincoln, Lincoln, NE 68583, USA; ^b^Department of Civil Engineering, The University of Manchester, Manchester M13 9PL, UK; ^c^Robert B. Daugherty Water for Food Global Institute, University of Nebraska-Lincoln, Lincoln, NE 68588, USA
+
+**Corresponding author:** Taro Mieno, tmieno2@nebraska.edu
+
+\newpage
+
+Competition for groundwater is intensifying among agricultural, environmental and urban users, especially where irrigated agriculture depends on aquifers. Policies used to limit agricultural withdrawals include water taxes [@schuerhoff2013life; @smith2017responding; @smith2025conserving], temporary land retirement [@rouhi2021policy], irrigated land buyouts [@ncopre; @urnrdaugmentation] and quota trading [@ckwbdeposit; @eaatransfer]. The most common in practice is the water quota, which gives each farmer a legal right to pump a set amount of groundwater [@drysdale2018adaptation; @perez2021lessons; @wight2025taking; @sharma2025efficacy]. In the United States, quotas are widely used in Nebraska and Kansas, which ranked second and sixth among states in irrigated area in 2022 [@ers-ir-2026], and they also govern pumping from the Edwards Aquifer in Texas [@sharma2025efficacy] and the Arbuckle-Simpson Aquifer in Oklahoma [@wight2025taking].
+
+Quotas in practice are much more than a fixed annual cap. Beyond the annual quota amount, three design features shape farmers' decisions: the *allocation period*, the number of years over which the total quota is enforced; *carry-over*, the ability to bank unused quota for future periods; and the *exceedance penalty*, a reduction in the next period's quota in proportion to overuse. Existing systems differ along all three (@tbl-ne-quota-design and @tbl-ks-quota-design): allocation periods range from one to five or more years, carry-over is permitted in full, capped or not allowed, and penalty multipliers range from 1 to 6. Similar features exist elsewhere, including multi-year allocation blocks in California [@tcwa2021allocation], carry-over in Arizona [@ars45467] and Australia [@sadew-adelaide-carryover], and deduction of overuse from the next allocation in Spain [@jcrmo2024normas] (Supplementary Section 1). Yet most studies of groundwater policy focus on taxes, subsidies or trading [@hellegers2003policy; @skurray2012hydrological; @schuerhoff2013life; @palazzo2014role; @montginoul2016controlling; @guilfoos2016efficiency; @aarnoudse2017groundwater; @Hrozencik2017wrr; @smith2017responding; @Khan2019Effect; @de2020dynamics; @duke2020some; @bruno2020gains; @Mulligan2020wrr; @iftekhar2022benefits; @chaudhuri2024can; @willis2025farm; @rouhiradajae2025], and the few that study quotas model them as fixed annual allocations [@feinerman1988groundwater; @Feinerman1983ajae; @Madani2013Exogenous; @guilfoos2016efficiency; @Hrozencik2017wrr; @Mulligan2020wrr]. To our knowledge, the only study of quota systems beyond simple annual limits finds that longer allocation periods reduce the economic burden on farmers but may worsen hydrologic outcomes, and it does not include several design features found in practice [@young2021hydrologic].
+
+Here we jointly vary allocation period length, carry-over and exceedance penalty in a dynamic model of a farmer's irrigation decisions, calibrated to southwest Nebraska, and trace how each design shapes farmer profit and the water-use trajectory. Designs with full carry-over give the highest profit for any level of long-run average water use, and long-run use under them converges to the annual quota whatever the other features, which removes much of the regulator's uncertainty about water use. The trade-off is higher pumping in dry years. The numerical results are specific to southwest Nebraska, but the reasons behind them are not. Each result follows from how a farmer facing uncertain weather spreads a limited quota across years, a problem shared by any quota system. We therefore expect the direction of the results, and the ranking of designs, to hold in other regions, while their size will depend on local climate, soils, crops and quota levels.
+
+# Results
+
+## Quota designs and the farmer's problem
+
+We model a farmer who decides each year how much to irrigate a corn crop before that year's weather is known, under a quota whose design is set by the regulator. Annual profit, reported in dollars per acre, is the value of the crop minus the cost of irrigation water and a fixed non-water cost. The farmer chooses irrigation to maximize the expected discounted sum of profit (Methods). A quota design has four parameters:
+
+- *Annual quota* ($AQ$, inches per year): the amount of water allowed per year on average; 7 to 16 inches among the Nebraska districts in @tbl-ne-quota-design.
+- *Allocation period length* ($AL$, years): at the start of each period the farmer receives $AL \cdot AQ$ inches and may use them in any pattern across the period's years. With $AL = 1$, the quota applies to each year separately.
+- *Maximum carry-over ratio* ($\tau$): quota left unused at the end of a period is added to the next period's quota, up to $\tau \cdot AL \cdot AQ$ inches. We call the quota a period starts with above its base amount $AL \cdot AQ$ the *banked quota*; it is negative when a penalty applies.
+- *Penalty multiplier* ($\gamma$): overuse at the end of a period, multiplied by $\gamma$, is deducted from the next period's quota. Once the balance falls below zero, the farmer cannot irrigate until the next period.
+
+For example, with $AQ = 10$ inches and $AL = 3$ years, the farmer receives 30 inches per period. If 6 inches remain unused and $\tau \geq 0.2$, the next period starts with 36 inches; if instead the farmer overuses by 2 inches and $\gamma = 2$, it starts with $30 - 2 \times 2 = 26$ inches.
+
+```{r}
+parameter_set <- readRDS(here::here("results/qd_parameter_case_1.rds"))
+aq_ls <- sort(unique(parameter_set$annual_quota))
+alloc_year_ls <- sort(unique(parameter_set$alloc_year))
+pen_ratio_ls <- sort(unique(parameter_set$pen_ratio))
+max_co_ratio_ls <- sort(unique(parameter_set$max_co_ratio))
+
+make_list_doc <- function(vector, connector){
+  last_element <- dplyr::last(vector)
+  vec_doc <-
+    vector %>%
+    paste0(collapse = ", ") %>%
+    gsub(last_element, paste0(connector, " ", last_element), .)
+  return(vec_doc)
+}
+
+aq_step <- diff(aq_ls) %>% unique()
+alloc_years <- make_list_doc(alloc_year_ls, connector = "and")
+pen_ratios <- make_list_doc(pen_ratio_ls, connector = "or")
+max_co_ratios <- make_list_doc(max_co_ratio_ls, connector = "or")
+```
+
+We simulate `r format(nrow(parameter_set), big.mark = ",")` designs that span the ranges observed in Nebraska and Kansas (Methods) and call $\tau = 3$, the largest ratio simulated, *full carry-over*. Except for the cost-effectiveness comparison, which spans all annual quotas, results fix the annual quota at 10 inches; unconstrained average use in the study region is about 14.5 inches, so this quota imposes a meaningful conservation target. Results at 8- and 12-inch quotas are similar (Supplementary Figs. S3 and S4).
+
+```{r}
+#| label: tbl-ne-quota-design
+#| tbl-cap: "Quota designs for some NRDs in Nebraska"
+
+readRDS(here::here("results/qd_table_NE.rds"))
+```
+
+```{r}
+#| label: tbl-ks-quota-design
+#| tbl-cap: "Quota designs in Kansas by program type"
+
+readRDS(here::here("results/qd_table_KS.rds"))
+```
+
+```{r}
+#| label: sim-results-prepare
+
+sim_results <- readRDS(here::here("results/simulation/sim_results_all.rds"))
+
+final_period_results <-
+  sim_results[, .SD[alloc_period == max(alloc_period)], by = alloc_year] %>%
+  .[, .(
+    ir = mean(ir),
+    profit = mean(profit),
+    w_broke = mean(W_broke),
+    w_start = mean(W_start),
+    yield = mean(yield),
+    yield_sd = mean(yield_sd)
+  ), by = .(annual_quota, max_co_ratio, pen_ratio, alloc_year)]
+
+total_profit_data <-
+  sim_results %>%
+  .[period <= 50, .(tot_profit = sum(profit), avg_ir = mean(ir)), by = .(annual_quota, alloc_year, max_co_ratio, pen_ratio)]
+
+tp_temp_co_0 <- total_profit_data[annual_quota == 10 & pen_ratio == 2 & max_co_ratio == 0, ]
+
+profit_dif_3_1 <-
+  (tp_temp_co_0[alloc_year == 3, tot_profit] - tp_temp_co_0[alloc_year == 1, tot_profit]) %>%
+  round(digits = 0) %>%
+  format(big.mark = ",")
+
+profit_dif_5_1 <-
+  (tp_temp_co_0[alloc_year == 5, tot_profit] - tp_temp_co_0[alloc_year == 1, tot_profit]) %>%
+  round(digits = 0) %>%
+  format(big.mark = ",")
+
+profit_dif_5_3 <-
+  (tp_temp_co_0[alloc_year == 5, tot_profit] - tp_temp_co_0[alloc_year == 3, tot_profit]) %>%
+  round(digits = 0) %>%
+  format(big.mark = ",")
+
+tp_temp_co_3_apl_1 <- total_profit_data[annual_quota == 10 & pen_ratio == 2 & max_co_ratio == 3 & alloc_year == 1, tot_profit]
+tp_temp_co_0_apl_5 <- total_profit_data[annual_quota == 10 & pen_ratio == 2 & max_co_ratio == 0 & alloc_year == 5, tot_profit]
+
+co_power <-
+  (tp_temp_co_3_apl_1 - tp_temp_co_0_apl_5) %>%
+  round(digits = 0) %>%
+  format(big.mark = ",")
+
+benefit_co_0_1 <-
+  (final_period_results[annual_quota == 10 & pen_ratio == 2 & max_co_ratio == 1 & alloc_year == 1, profit] - final_period_results[annual_quota == 10 & pen_ratio == 2 & max_co_ratio == 0 & alloc_year == 1, profit]) %>%
+  round(digits = 0)
+
+ir_co_0_al_1 <- tp_temp_co_0[alloc_year == 1, avg_ir] %>% round(digits = 1)
+```
+
+## Allocation period length and carry-over
+
+Longer allocation periods and greater carry-over both give farmers flexibility in the timing of pumping: they can use less water in wetter years and more in drier years. Both therefore raise water use and reduce the economic losses that quotas impose on farmers (@fig-path-AQ-10-pen-2-co-varied).
+
+::: {#fig-path-AQ-10-pen-2-co-varied}
+::: {.figure-content}
+```{r}
+#| out-width: "100%"
+knitr::include_graphics(here::here("writing/figures/path_AQ_10_pen_2_co_varied.png"))
+```
+:::
+
+**Profit, irrigation and banked quota over time under different allocation period lengths and carry-over ratios.** Annual quota is 10 inches and the penalty multiplier is 2. Rows show profit (top), water use (middle) and banked quota (bottom) over years 1 to 50; columns show allocation period length. Profit and water use are averaged within each allocation period. For multi-year allocations, banked quota is divided by $AL$ and plotted at the start of each period.
+:::
+
+Under the most restrictive design, a 1-year allocation with no carry-over, the farmer irrigates about `r ir_co_0_al_1` inches a year on average, below the 10-inch quota. The farmer can stop irrigating once the season's total reaches the remaining quota, so overuse can be avoided, but the farmer does not know in advance whether the year will be wet or dry. In wet years the crop needs less than the quota and the unused part is lost; in dry years the quota falls short of the crop's needs, and without carry-over the farmer has no water bank to draw on.
+
+Extending the allocation period to three years relaxes this constraint even without carry-over, because the farmer can spread the quota over years with different water needs. The farmer can use more of the quota, earning about \$`r profit_dif_3_1` per acre more over 50 years than under a 1-year allocation. A five-year period adds further gains, with diminishing returns (\$`r profit_dif_5_1` relative to one year, only \$`r profit_dif_5_3` more than three years), consistent with earlier work [@orduna2024unlocking].
+
+Carry-over is also valuable to farmers. Under a 1-year allocation, a carry-over ratio of 1 lets the farmer bank water by using less than the quota in the early years; once banked quota reaches its steady level, profit is \$`r benefit_co_0_1` per acre per year higher than without carry-over. How much carry-over is needed to remove the constraint depends on the allocation period: about a ratio of 0.75 for a 3-year allocation and 0.5 for a 5-year allocation, while under a 1-year allocation profit is still rising at 3, the largest ratio we simulated. Longer allocation periods already provide flexibility, which lowers the value of additional carry-over. Even so, a 5-year allocation does not replace carry-over: a 1-year allocation with full carry-over earns \$`r co_power` per acre more over 50 years than a 5-year allocation without it.
+
+The value of this flexibility comes from year-to-year variation in irrigation needs driven by weather. Such variation is common wherever irrigation supplements rainfall, so flexibility in quota design matters well beyond Nebraska and Kansas, and it is likely to matter more as rainfall becomes more variable and temperature extremes more frequent under climate change [@seneviratne2021weather].
+
+```{r}
+tp_temp_co_1_pen_2 <- total_profit_data[annual_quota == 10 & pen_ratio == 2 & max_co_ratio == 3 & alloc_year == 1, tot_profit]
+tp_temp_co_1_pen_1 <- total_profit_data[annual_quota == 10 & pen_ratio == 1 & max_co_ratio == 3 & alloc_year == 1, tot_profit]
+
+loss_from_pen <-
+  (tp_temp_co_1_pen_1 - tp_temp_co_1_pen_2) %>%
+  round(digits = 0) %>%
+  format(big.mark = ",")
+
+results_sum_20 <-
+  sim_results %>%
+  .[period <= 20, .(tot_profit = sum(profit), avg_ir = mean(ir)), by = .(annual_quota, alloc_year, max_co_ratio, pen_ratio)]
+
+ir_co_1_pen_2 <-
+  results_sum_20[annual_quota == 10 & pen_ratio == 2 & max_co_ratio == 3 & alloc_year == 1, avg_ir] %>%
+  round(digits = 2) %>%
+  format(nsmall = 2)
+
+ir_co_1_pen_1 <-
+  results_sum_20[annual_quota == 10 & pen_ratio == 1 & max_co_ratio == 3 & alloc_year == 1, avg_ir] %>%
+  round(digits = 2) %>%
+  format(nsmall = 2)
+
+res_co_3_al_1_aq_10 <-
+  sim_results[annual_quota == 10 & max_co_ratio == 3 & alloc_year == 1 & period > 15 & period <= 50, .(w_start = mean(W_start)), by = pen_ratio] %>%
+  .[, banked_quota := round(w_start - 10, digits = 1)]
+
+banked_quota_10 <- res_co_3_al_1_aq_10[pen_ratio == 1, banked_quota]
+banked_quota_20 <- res_co_3_al_1_aq_10[pen_ratio == 2, banked_quota]
+
+# less pumping over 50 years under a multiplier of 2 than of 1 (full carry-over), range over allocation periods
+pump_saving <-
+  sim_results[annual_quota == 10 & max_co_ratio == 3 & pen_ratio %in% c(1, 2) & period <= 50, .(use = sum(ir)), by = .(alloc_year, pen_ratio)] %>%
+  dcast(alloc_year ~ pen_ratio, value.var = "use") %>%
+  .[, `1` - `2`] %>%
+  range() %>%
+  round()
+
+# long-run use: years 16 to 50, as for banked quota above and in the SI's penalty section
+ir_lr_al_5 <- function(pen) sim_results[annual_quota == 10 & max_co_ratio == 3 & alloc_year == 5 & pen_ratio == pen & period > 15 & period <= 50, round(mean(ir), 2)]
+```
+
+## Quota-exceedance penalty
+
+The penalty multiplier sets how much future quota an inch of overuse costs. With full carry-over, it changes when water is pumped more than how much is pumped in the long run (@fig-pi-hist-AQ-10-co-1-pen-varied). With a multiplier of 1, overuse is repaid inch for inch from the next period's quota, which works as a loan without interest. Because the farmer can stop irrigating at any seasonal total, overuse is a choice rather than an accident of weather, and the farmer borrows from future periods: under a 1-year allocation, banked quota settles below zero (`r banked_quota_10` inches) and average use over the first 20 years is `r ir_co_1_pen_1` inches, above the 10-inch quota (Supplementary Information, *Why Water Use Rises Above the Quota After the First Year Under a Penalty Multiplier of 1*). With a multiplier above 1, borrowing is costly, so the farmer instead irrigates less in the early years to build a water bank (`r banked_quota_20` inches with a multiplier of 2), using `r ir_co_1_pen_2` inches a year over the first 20 years. Water held in the bank is never pumped, so raising the multiplier from 1 to 2 lowers total pumping over 50 years by `r pump_saving[1]` to `r pump_saving[2]` inches under every allocation period, most of it in the first 20 years, while yearly use in the long run stays close to the quota. This saving costs the farmer \$`r loss_from_pen` per acre over 50 years, and unlike the value of carry-over, the cost stays about the same under longer allocation periods, because borrowing from the next period is possible whatever its length. Raising the multiplier further, from 1.5 to 2, changes little under a 1-year allocation, and under longer allocation periods it can even raise long-run use slightly (from `r ir_lr_al_5(1.5)` to `r ir_lr_al_5(2)` inches under a 5-year allocation; Supplementary Information, *Why Long-Run Water Use Is Not Monotone in the Penalty Multiplier*).
+
+::: {#fig-pi-hist-AQ-10-co-1-pen-varied}
+::: {.figure-content}
+```{r}
+#| out-width: "100%"
+knitr::include_graphics(here::here("writing/figures/path_AQ_10_co_1_pen_varied.png"))
+```
+:::
+
+**Profit, irrigation and banked quota over time under different penalty multipliers and allocation period lengths.** Annual quota is 10 inches with full carry-over (maximum carry-over ratio of 3). Rows and averaging are as in @fig-path-AQ-10-pen-2-co-varied.
+:::
+
+```{r}
+end_value <- readRDS(here::here("results/end_value.rds"))
+
+end_value_at <- function(e) {
+  end_value %>%
+    .[max_co_ratio == 3 & pen_ratio == 2 & alloc_year == 1 & endowment == e, round(end_value)]
+}
+end_value_10 <- end_value_at(10)
+end_value_5 <- end_value_at(5)
+```
+
+## Initial quota endowments
+
+The costs of quota regulation fall mostly on the early years, when farmers must conserve water to build up a bank. These costs can be eased by giving farmers an upfront quota endowment when regulation begins. A lack of farmer support is a key reason quota systems fail [@wight2025taking], and endowments can help secure that support. We treat an endowment as banked quota, so any part above the carry-over cap ($\tau \cdot AL \cdot AQ$ inches) is lost. Under a 1-year allocation with full carry-over and a penalty multiplier of 2, an endowment of 10 inches puts banked quota close to its steady level (`r banked_quota_20` inches) from the start, so the farmer does not need to cut water use in the early years (Supplementary Fig. S2). This endowment raises profit by \$`r end_value_10` per acre over 50 years; an endowment of 5 inches raises it by \$`r end_value_5`.
+
+The carry-over ratio matters most for the value of an endowment (@fig-endowment-effect): the higher the ratio, the more of the endowment the farmer can keep for later years, and with no carry-over the endowment has no value. Endowments are also worth more under penalty multipliers above 1, which make regulation more restrictive. The allocation period has mixed effects. At low carry-over ratios, an endowment is worth more under longer allocation periods, because the cap on banked quota grows with the period length. At high carry-over ratios and penalty multipliers above 1, it is worth more under shorter allocation periods.
+
+::: {#fig-endowment-effect}
+::: {.figure-content}
+```{r}
+#| out-width: "100%"
+knitr::include_graphics(here::here("writing/figures/g_value_endowment.png"))
+```
+:::
+
+**Value of an initial quota endowment.** Increase in total profit (\$/acre) over 50 years from a one-off endowment of 5 or 10 inches at the start of regulation. All designs use an annual quota of 10 inches. Columns show allocation period length and rows show the penalty multiplier; within each panel, the x-axis is the maximum carry-over ratio and colours indicate endowment size. Because an endowment counts as banked quota, only the part within the carry-over cap ($\tau \cdot AL \cdot AQ$ inches) is usable.
+:::
+
+```{r}
+ef_plot_data <- readRDS(here::here("results/efficiency_plot_data.rds"))
+
+min_max_profit_at_9 <- ef_plot_data[abs(ir - 9) < 0.05, c(max(profit), min(profit))]
+
+max_profit_at_9 <- min_max_profit_at_9[1] %>% round(digits = 0)
+min_profit_at_9 <- min_max_profit_at_9[2] %>% round(digits = 0)
+gap_at_9 <- min_max_profit_at_9[1] - min_max_profit_at_9[2] # unrounded, so the 30-year total is not 30 times a rounded number
+
+ir_co_0_al_3 <-
+  final_period_results %>%
+  .[max_co_ratio == 0 & annual_quota == 10 & alloc_year == 3 & pen_ratio == 2, ir] %>%
+  round(digits = 2)
+```
+
+## Designs with full carry-over are more cost-effective
+
+@fig-efficiency-frontier-co plots average profit against average irrigation over the first 30 years for all designs, coloured by carry-over ratio. Designs with full carry-over consistently form the upper edge: among designs with the same average water use, they impose the smallest economic cost on farmers. At about 9 inches of average use, designs with full carry-over earn about \$`r max_profit_at_9` per acre per year and designs without carry-over about \$`r min_profit_at_9`, a gap of about \$`r round(gap_at_9)` per acre per year, or \$`r round(30 * gap_at_9)` over 30 years. The gap narrows as water use approaches the unconstrained level. Allocation period length and penalty multiplier do not separate designs in this way; designs with different values are interspersed throughout the figure. A policymaker should therefore first allow adequate carry-over, and only then fine-tune allocation period length or penalty. Because designs with the same long-run average use withdraw about the same total volume, this ranking is likely to hold even if aquifer dynamics were modelled (Methods; Supplementary Fig. S5).
+
+::: {#fig-efficiency-frontier-co}
+::: {.figure-content}
+```{r}
+#| out-width: "100%"
+knitr::include_graphics(here::here("writing/figures/g_ef_frontier_co.png"))
+```
+:::
+
+**Average profit against average irrigation over the first 30 years for all quota designs.** Each point is one design; colours indicate the maximum carry-over ratio. Designs shown have expected irrigation between 8 and 11 inches.
+:::
+
+## Full carry-over makes water use easier to predict
+
+When the carry-over ratio is high enough, average water use converges to the annual quota whatever the other design features (@fig-path-AQ-10-pen-2-co-varied and @fig-pi-hist-AQ-10-co-1-pen-varied). Under full carry-over, unused quota is rarely lost, so once banked quota stops growing, all the quota allocated is eventually used. Limiting carry-over, in contrast, can make actual use fall short of the quota, conserving more water than intended: under a 3-year allocation with no carry-over, average use is about `r ir_co_0_al_3` inches, half an inch below the 10-inch quota. Under inflexible quotas, quota left unused in wet years is lost, so farmers use less than the quota on average; with a penalty multiplier of 1 they can make up for it by overusing in dry years at no extra cost, so the shortfall appears mainly under higher penalties. Regulators may then raise the annual quota so that average use reaches the intended level at a lower cost to farmers, or provide one-off endowments to ease the cost of inflexible quotas. Care is needed, however, that endowments are not so large that they undermine the conservation goal of later regulation.
+
+```{r}
+dist_results <- readRDS(here::here("results/dist_results_year_10.rds"))
+
+max_ir_year_10_no_co <- dist_results[period == 10 & max_co_ratio == 0 & variable == "ir", max(value)]
+
+share_ge_max_ir_year_10_no_co <-
+  dist_results[period == 10 & max_co_ratio == 3 & variable == "ir", mean(value > max_ir_year_10_no_co) * 100] %>%
+  round(digits = 0)
+
+max_ir_year_10_full_co <- dist_results[period == 10 & max_co_ratio == 3 & variable == "ir", max(value)] %>% round(digits = 1)
+
+sd_profit_10 <- dist_results[period == 10 & variable == "profit", .(sd = round(sd(value))), by = max_co_ratio]
+sd_profit_10_no_co <- sd_profit_10[max_co_ratio == 0, sd]
+sd_profit_10_full_co <- sd_profit_10[max_co_ratio == 3, sd]
+```
+
+## More carry-over means greater water use in dry years
+
+Allowing carry-over has a trade-off. @fig-ir-profit-variability compares the distributions of profit and water use under no carry-over and full carry-over. Without carry-over, the distribution of water use stays within the same range every year and never exceeds the 10-inch quota, because the farmer stops irrigating once the quota is used. With full carry-over, it widens over the first decade as farmers accumulate banked water, producing a long right tail of high-irrigation years. By year 10, maximum irrigation reaches `r max_ir_year_10_full_co` inches under full carry-over, compared with `r max_ir_year_10_no_co` inches without it, and use exceeds `r max_ir_year_10_no_co` inches in about `r share_ge_max_ir_year_10_no_co`% of simulated weather paths. Profit moves the other way: under full carry-over it is higher on average and less variable, with a standard deviation of \$`r sd_profit_10_full_co` per acre in year 10 against \$`r sd_profit_10_no_co` without carry-over. Restricting carry-over may therefore be desirable when the regulator wants to avoid years of exceptionally high pumping.
+
+::: {#fig-ir-profit-variability}
+::: {.figure-content}
+```{r}
+#| out-width: "100%"
+knitr::include_graphics(here::here("writing/figures/g_variability.png"))
+```
+:::
+
+**Distribution of profit and irrigation over the first 10 years of regulation, with no carry-over (blue) and full carry-over (yellow).** Both designs use an annual quota of 10 inches, a 1-year allocation period and a penalty multiplier of 2. Distributions come from a separate run of 10,000 simulated farmers per design.
+:::
+
+# Discussion
+
+Depending on hydrological and institutional settings, groundwater quotas may target long-term average groundwater use, short-term use, or both. Where groundwater and surface water are not meaningfully connected, the main concern is long-term aquifer depletion, and the relevant measure is long-term average use. Where they are connected, pumping can reduce streamflow, impair downstream water rights or threaten environmental flows, so the timing and size of pumping in any given year also matter. The best quota design depends on which of these concerns dominates.
+
+Where the only objective is to limit long-term average use, our results strongly support full carry-over. Designs with full carry-over impose the smallest cost on farmers for any level of average use, and average use under them converges to the annual quota, so policymakers can set the quota equal to the target. Several quota systems are motivated mainly by long-term depletion, including the Sheridan 6 and GMD 4 LEMAs in northwest Kansas, which aim to extend the usable life of the High Plains Aquifer, and the Upper Niobrara White NRD in Nebraska, which targets subareas with severe groundwater decline. Yet most of them limit carry-over. Relaxing these limits could keep their conservation performance while reducing the burden on farmers.
+
+Where short-term use is also a concern, the trade-offs are harder, because full carry-over allows very high pumping in dry years. If damage from pumping grows in proportion to total use, full carry-over remains best, since only long-term average use matters; if damage is sensitive to peak pumping in a given year, limiting carry-over should be considered even though it raises costs to farmers. When carry-over is limited, other parameters matter more: longer allocation periods let farmers shift use toward dry years, and penalties above 1 push use below the quota, so the quota would need to be set above the actual target. A penalty multiplier of 1, in contrast, lets farmers borrow from the next period's quota without cost, which raises pumping above the quota in the first years of regulation. These situations arise in the Republican River Basin across Colorado, Nebraska and Kansas, where pumping has reduced streamflow and impaired downstream water rights under the Republican River Compact; in the Platte River Basin, where Nebraska districts use quotas to limit streamflow depletion affecting endangered species habitat; and in central Kansas, where declining groundwater has reduced flows to the Quivira National Wildlife Refuge [@rimsaite2023]. Policymakers cannot be expected to set every parameter correctly from the start. Quota systems should be designed with the expectation that parameters will be adjusted over time, and farmers should be told so in advance.
+
+Our analysis has several limitations. We model a representative farmer growing a single crop under fixed economic parameters, whereas farmers differ in risk preferences, crops, irrigation technology and access to capital, which could change both aggregate water use and the distribution of costs. We assume water use is perfectly monitored and enforced; where metering and enforcement are incomplete, severe penalties or very restrictive quotas may encourage non-compliance. We do not model aquifer dynamics or the link between pumping and surface water; coupling the economic model with a groundwater-surface water model would allow the streamflow consequences of dry-year pumping to be measured directly. Finally, we assume weather drawn from 46 historical years; under climate change the distribution of irrigation needs may shift, changing both the value of flexibility and the size of dry-year pumping.
+
+# Methods
+
+## The farmer's decision problem
+
+Each year, before that year's weather is known, the farmer chooses an irrigation strategy: a rule that triggers irrigation whenever soil moisture falls below a target level, with a separate target for each of four crop growth stages, and refills the soil to a set level. The strategy may also include a stopping level: irrigation stops for the rest of the season once the season's total reaches that amount. The chosen strategy and the realized weather together determine the corn yield and the amount of water applied, which we obtain from a crop growth model (see *Data generation*). Annual profit is the value of the crop at the corn price $p$, minus the cost of irrigation water at $c$ per acre-inch, minus a fixed non-water cost $\lambda$. The farmer chooses strategies to maximize the expected present value of profit over an infinite horizon, with discount factor $\delta$. In any year, the farmer's situation is fully described by two numbers: the year within the current allocation period and the remaining quota balance. Water not used this year can be used later in the same allocation period or, up to the carry-over limit, in later periods, so each year the farmer weighs the profit from irrigating now against keeping water for future dry years. The full formal model, including the equations that update the quota balance, is given in the Supplementary Information.
+
+## Data generation
+
+We generate the crop yield and irrigation functions $f(\cdot)$ and $g(\cdot)$ using AquaCrop-OS [@foster2017aquacrop; @kelly2021aquacrop], an open-source crop water productivity model built on the FAO AquaCrop framework [@steduto2009aquacrop] and widely applied to irrigated corn in the central United States [@katerji2013productivity; @foster2014modeling; @foster2015analysis; @Hrozencik2017wrr; @foster2018simulating; @suchato2022potential]. The model is calibrated to represent typical irrigated corn production in Chase County, Nebraska, under the Upper Republican NRD, one of the most extensively irrigated areas in the U.S. and a region where groundwater pumping is linked to interstate streamflow conflicts between Nebraska, Kansas, and Colorado.
+
+```{r}
+aq_data <- readRDS(here::here("data/raw/champion_qd/grid_1980_2025.rds"))
+num_smt <-
+  data.table::as.data.table(aq_data)[practice == "irrigated", data.table::uniqueN(paste(smt1, smt2, smt3, smt4, refill_pct))] %>%
+  format(big.mark = ",")
+choices <- readRDS(here::here("data/processed/champion/strategies.rds"))
+num_base <- choices[sid != "rainfed", data.table::uniqueN(sid)]
+num_choices <- nrow(choices) %>% format(big.mark = ",")
+
+# robustness to prices: each design's 30-year means under corn $4/bu, irrigation $6/acre-inch and fixed cost $600/acre,
+# saved from the run before the 2026-11-25 price change, against the current results
+price_check <-
+  merge(
+    readRDS(here::here("results/old_prices_design_summary.rds")),
+    sim_results[period <= 30, .(ir30 = mean(ir), profit30 = mean(profit)), by = .(annual_quota, alloc_year, max_co_ratio, pen_ratio)],
+    by = c("annual_quota", "alloc_year", "max_co_ratio", "pen_ratio"), suffixes = c("_old", "_new")
+  ) %>%
+  .[, .(
+    ir_change = max(abs(ir30_new - ir30_old)),
+    rank_cor = cor(profit30_old, profit30_new, method = "spearman"),
+    gap_ratio = diff(range(profit30_old)) / diff(range(profit30_new))
+  ), by = annual_quota]
+max_ir_change_old_prices <- ceiling(max(price_check$ir_change) * 100) / 100
+min_rank_cor_old_prices <- floor(min(price_check$rank_cor) * 1000) / 1000
+gap_cut_old_prices <- sort(round(100 * (1 - range(price_check$gap_ratio))))
+```
+
+We run AquaCrop-OS with daily gridMET weather [@Abatzoglou2013] at Champion, Chase County, for the 46 growing seasons from 1980 to 2025, with site parameters calibrated against Chase County corn yields reported by the USDA National Agricultural Statistics Service. A strategy sets the soil moisture target in each of the four growth stages to 0, 10, 20, 40, 55, 70, 85 or 100% of available water and refills the soil to 80, 90 or 100% of available water, giving `r num_smt` strategies; daily irrigation is limited to 25 mm (about 1 inch), the AquaCrop default. We keep the strategies on the production frontier of mean yield against mean irrigation, the highest-yielding strategy in each 0.05-inch bin of mean irrigation (`r num_base` strategies), and run each of them again with stopping levels every 0.25 inch below its largest single-season irrigation. The farmer chooses among these strategies, with or without a stopping level, and no irrigation: `r num_choices` choices in all (Supplementary Fig. S1). Additional parameters: corn price $\$6$/bu; irrigation cost $\$6.25$/acre-inch, which corresponds to an electricity price of \$0.15 per kWh and 500 kWh to pump one acre-foot; fixed (non-water) cost $\lambda = \$910$/acre (rounded from \$909.23), the total economic cost of irrigated corn under an electric center pivot in the University of Nebraska-Lincoln's 2026 crop budgets [@unl2026budget], less its cost of pumping energy, which the model counts separately, and less the opportunity cost of land; discount factor `r round(1 / (1 + 0.05), digits = 2)` (5% annual discount rate). The fixed cost does not affect any of the farmer's choices: it lowers profit by the same amount in every year and under every design, so it changes profit levels but not water use or the comparison between designs. Prices do affect choices, but the results are not sensitive to them. With a corn price of \$4/bu and an irrigation cost of \$6/acre-inch, average water use over the first 30 years changes by at most `r max_ir_change_old_prices` inch under any design, the order of designs by profit within each annual quota is nearly unchanged (rank correlation, which equals 1 when the order is identical, of at least `r min_rank_cor_old_prices`), and every qualitative result holds. The gap in profit between the most and least profitable designs within each annual quota is about `r gap_cut_old_prices[1]` to `r gap_cut_old_prices[2]`% smaller, a little more than the one-third drop in the corn price.
+
+## Quota design scenarios
+
+We vary annual quota ($AQ$, 6 to 13 inches in `r aq_step`-inch steps), allocation period length ($AL$: `r alloc_years` years), penalty multiplier ($\gamma$: `r pen_ratios`), and maximum carry-over ratio ($\tau$: `r max_co_ratios`), which yields `r format(nrow(parameter_set), big.mark = ",")` designs. Under a one-year allocation with a penalty multiplier of 2, the full carry-over limit ($\tau = 3$) restricts carry-over in fewer than 0.1% of simulated farmer-years; for three- and five-year allocations, outcomes stop changing well below $\tau = 3$. The penalty multipliers cover the documented values for most Nebraska NRDs. Higher penalties are observed (Lower Platte North at 6$\times$, Upper Elkhorn at 5$\times$; @tbl-ne-quota-design) but were not simulated; a larger penalty raises the cost of overuse, which strengthens rather than weakens the case for designs that absorb weather variation through carry-over.
+
+## Solving the dynamic optimization problem
+
+We solve the farmer's problem numerically by backward induction for each quota design, which gives the optimal irrigation strategy for every combination of year within the allocation period and remaining quota balance. The backward induction runs over a finite horizon of $T$ years, with $T = 50$ for one- and five-year allocation periods and $T = 54$ for three-year periods so that the horizon contains whole allocation periods, starting from a terminal value equal to the best one-year expected profit given the remaining quota. Because the problem is otherwise the same every allocation period, we approximate the infinite-horizon decision rule by the rule for the first allocation period, which is the farthest from the terminal year, and apply it in every allocation period of the simulation. The rule has converged by then: across all designs, the rules for the first and second allocation periods agree at 99.8% of quota levels on average, and at no fewer than 90.7% in any design. We then simulate 500,000 farmers over the $T$ years for every quota design, drawing each year's weather independently and with equal probability from the 46 historical years and applying the decision rule at each step. Unless stated otherwise, dollar totals reported over a horizon are undiscounted sums of mean annual profit over the first 50 years. The cost-effectiveness comparison (@fig-efficiency-frontier-co) uses a 30-year window, which covers both the transition, when designs differ most, and many years of steady state; the ranking is the same over 50 years, though the spread is smaller. The Bellman equation and numerical details are given in the Supplementary Information.
+
+## Scope of the model
+
+We do not model aquifer dynamics. A large literature studies the optimal extraction path of groundwater under aquifer dynamics [@feinerman1988groundwater; @Provencher1993; @Hrozencik2017wrr; @Mulligan2020wrr]; we address a complementary question: given that a regulator has chosen to use quotas, how do allocation period length, carry-over and exceedance penalty affect farmer welfare and the water-use trajectory? The dynamic optimization here captures how the quota rules make farmers shift water between years, not the dynamics of the aquifer, and the constant pumping cost per acre-inch is consistent with this choice. We expect the cost-effectiveness ranking to be largely robust to adding aquifer dynamics, although we have not tested this. Designs compared at the same long-term average use produce about the same cumulative withdrawal: for the most and least profitable designs near 9.16 inches of mean annual use, cumulative withdrawals differ by less than 1% of the year-50 total throughout the 50 years (Supplementary Fig. S5). Adding aquifer dynamics would shift transition paths and absolute profit levels. The ranking could change if pumping cost or yield depended on aquifer depth in a strongly non-linear way, so that the uneven pumping under full carry-over produced materially different depth paths than the smoother pumping under no carry-over at the same cumulative volume; we do not believe this is typical of the High Plains systems our framework addresses, but we have not verified it.
+
+We also model a single representative producer rather than a district of heterogeneous farmers. The mechanisms through which carry-over, allocation period length and exceedance penalty affect a farmer's choices under quota and weather uncertainty are common across farmers who differ in soils, crops, risk preferences and well capacities, so we expect the ranking of designs to be largely preserved with heterogeneity; absolute magnitudes and distributional effects would shift. Aggregating heterogeneous farmers' responses to district-level welfare is a related but distinct question we do not address.
+
+# Data availability {.unnumbered}
+
+All data used in this study are publicly available at <https://github.com/tmieno2/QuotaDesign-replication>.
+
+# Code availability {.unnumbered}
+
+All code used in this study is publicly available at <https://github.com/tmieno2/QuotaDesign-replication>.
+
+# Acknowledgements {.unnumbered}
+
+This work was supported in part by the U.S. Department of Agriculture (USDA), Office of the Chief Economist (OCE). The findings and conclusions in this report are those of the author(s) and should not be construed to represent any official USDA or U.S. Government determination or policy.
+
+# Author contributions {.unnumbered}
+
+T.M.: conceptualization, data curation, formal analysis, funding acquisition, investigation, methodology, project administration, software, supervision, validation, visualization, writing (original draft), and writing (review and editing). T.F.: data curation, investigation, software, writing (original draft), and writing (review and editing). N.B.: funding acquisition and writing (review and editing). R.R.: data curation and funding acquisition.
+
+# Competing interests {.unnumbered}
+
+The authors declare no competing interests.
+
+# References {.unnumbered}
+
+::: {#refs}
+:::

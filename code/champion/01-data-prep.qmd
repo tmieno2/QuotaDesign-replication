@@ -9,14 +9,14 @@ params:
 
 # Purpose
 
-Stage 1 of the Champion rerun (replaces 01-data-prep.qmd and the data part of 02-1-solve-DP.qmd for this data set). Reads the AquaCrop tables for Champion (Chase County, NE), with and without a seasonal stopping level, and builds the farmer's list of choices with the rule used in the MYFA project (`load_choices()` in `code/champion/R/model.R`):
+Step 1 of the analysis. It replaces the earlier version's code/01-data-prep.qmd and the data part of its code/02-1-solve-DP.qmd (commit da8b57e of the replication repository). Reads the AquaCrop tables for Champion (Chase County, NE), with and without a seasonal stopping level, and builds the farmer's list of choices with the rule used in the MYFA project (`load_choices()` in `code/champion/R/model.R`):
 
 1. mean irrigation and mean yield of every strategy (including no irrigation);
 2. keep the strategies on the frontier of mean yield against mean irrigation;
 3. in each 0.05-inch bin of mean irrigation, keep the one with the highest mean yield;
 4. each kept strategy is a choice without a stopping level and with every stopping level below its largest single-year irrigation.
 
-Unlike the paper's rule (best strategy per bin without comparing bins), step 2 removes strategies that another strategy beats with no more water.
+Unlike the earlier version's rule (best strategy per bin without comparing bins), step 2 removes strategies that another strategy beats with no more water.
 
 # Inputs
 
@@ -62,7 +62,7 @@ c(
 )
 ```
 
-Largest gaps in mean yield between neighbouring strategies without a stopping level, up to 6 inches of mean irrigation (the paper's data had a jump of about 15.7 bu at about 1.7 inches):
+Largest gaps in mean yield between neighbouring strategies without a stopping level, up to 6 inches of mean irrigation (the earlier version's data had a jump of about 15.7 bu at about 1.7 inches):
 
 ```{r}
 strategies[is.na(stop) & e_ir <= 6][order(e_ir)][, .(e_ir, e_y, gap_bu = e_y - shift(e_y))][order(-gap_bu)][1:5]

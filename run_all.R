@@ -4,7 +4,7 @@
 #   Rscript run_all.R 05        # figures and tables only, from the included outputs
 #   Rscript run_all.R 01 05     # any subset of steps, in the order given
 #
-# Steps 02 and 04 use 10 and 8 cores; to choose the number, run them directly (see README.md).
+# Steps 02 and 04 use 10 and 8 cores; to choose the number (1 on Windows), run them directly (see README.md).
 
 steps <- c(
   "01" = "code/champion/01-data-prep.qmd",

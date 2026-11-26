@@ -1,6 +1,7 @@
 # Solve and simulate every case-1 quota design (results/qd_parameter_case_1.rds, 2,088 designs)
 # and write the three simulation files the figure script (code/05-make-figures-tables.qmd) reads,
-# in the same format as the paper's pipeline (02-1-solve-DP.qmd, 03-1-simulate.qmd).
+# in the same format as the earlier version's code (02-1-solve-DP.qmd, 03-1-simulate.qmd;
+# commit da8b57e of the replication repository).
 #
 # Usage (from the project root):
 #   Rscript code/champion/02-solve-simulate.R <data> <out_dir> [n_cores] [design_rows]
