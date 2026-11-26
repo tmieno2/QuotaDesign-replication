@@ -1,10 +1,10 @@
-# Results under the earlier prices (corn $4/bu, irrigation $6 per acre-inch, fixed cost $600/acre), for the
+# Results with a corn price of $4/bu (irrigation $6 per acre-inch, fixed cost $600/acre), for the
 # statement in the Methods that the results are not sensitive to prices and for Supplementary Section 9. Writes
 #   results/old_prices_design_summary.rds  each design's average water use and profit over years 1 to 30
-#   results/price_comparison.rds           the main text's key results under the current and the earlier prices,
+#   results/price_comparison.rds           the main text's key results at corn prices of $6/bu and $4/bu,
 #                                          computed as in the main text (annual quota 10 inches)
 #
-# The input is the output folder of a run of step 2 with the earlier prices. To make it, from the project root:
+# The input is the output folder of a run of step 2 with those prices. To make it, from the project root:
 #   1. set corn_P <- 4; ir_P <- 6; fixed_cost <- 600 at the top of code/champion/R/model.R;
 #   2. run step 1 (code/champion/01-data-prep.qmd), which stores each choice's profit for step 2;
 #   3. Rscript code/champion/02-solve-simulate.R champion results_old_prices   (about 2 hours on 10 cores);

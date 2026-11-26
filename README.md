@@ -14,7 +14,7 @@ This version matches the current preprint. Crop yield and irrigation come from A
 | `code/champion/02-solve-simulate.R` | Step 2. Solves the farmer's problem by backward induction for each quota design and simulates 500,000 farmers per design over 50 years (54 for three-year allocation periods); then an endowment run and a 10,000-farmer run for Fig. 5. About 2 hours on 10 cores. |
 | `code/champion/04-penalty-mechanism.R` | Step 4. The checks behind Supplementary sections 4 and 5 (why long-run water use is not monotone in the penalty multiplier, and why use rises above the quota after the first year under a multiplier of 1), including Table S4. Needs the decision rules of nine designs from step 2, which are included. About 7 minutes on 8 cores. |
 | `code/05-make-figures-tables.qmd` | Step 5. Makes the other figures and Tables 1 and 2. About a minute. |
-| `code/champion/old-prices-summary.R` | Makes `results/old_prices_design_summary.rds` and `results/price_comparison.rds` from the output folder of a run of step 2 with the earlier prices; its first lines list the steps. Not run by `run_all.R`. |
+| `code/champion/old-prices-summary.R` | Makes `results/old_prices_design_summary.rds` and `results/price_comparison.rds` from the output folder of a run of step 2 with a corn price of \$4/bu, an irrigation cost of \$6 per acre-inch and a fixed cost of \$600/acre; its first lines list the steps. Not run by `run_all.R`. |
 | `code/champion/R/model.R` | Prices, costs and the discount rate, and the functions used by steps 1, 2 and 4: building the list of choices, solving, simulating. |
 | `code/aquacrop/` | The AquaCrop-OS code that produced the crop tables, with its own README. Not run by `run_all.R`; it needs Python and takes about 10 hours on 18 parallel workers. |
 | `data/raw/champion_qd/` | The crop tables: yield and irrigation of every strategy in each of the 46 weather years without a stopping level (`grid_1980_2025.rds`), the selected strategies (`strategies.csv`), and the selected strategies at each stopping level (`grid_stop_1980_2025.rds`). |
@@ -22,10 +22,10 @@ This version matches the current preprint. Crop yield and irrigation come from A
 | `results/qd_parameter_case_1.rds` | The 2,088 quota designs, read by step 2. |
 | `results/simulation/sim_results_all.rds`, `results/sim_results_with_end.rds`, `results/sim_dist.rds` | Outputs of step 2, included so that step 5 can be run without step 2. |
 | `results/optimal_choice/aq_10_ay_*_max_co_ratio_3_co_1_pen_*.rds` | Output of step 2: the decision rules of the nine designs that step 4 uses (annual quota 10 inches, full carry-over, each allocation period length and penalty multiplier), included so that step 4 can be run without step 2. |
-| `results/price_comparison.rds` | The main text's key results under the current and the earlier prices (Supplementary Table S7). Made by `code/champion/old-prices-summary.R`. |
+| `results/price_comparison.rds` | The main text's key results at corn prices of \$6/bu and \$4/bu (Supplementary Table S7). Made by `code/champion/old-prices-summary.R`. |
 | `results/policy_agreement.rds` | Output of step 2: for each design, the share of quota levels at which the decision rules for the first and second allocation periods agree (the convergence check in the Methods). |
 | `results/penalty_mechanism.rds` | Output of step 4. |
-| `results/old_prices_design_summary.rds` | Each design's average water use and profit over years 1 to 30 under the earlier prices (corn \$4/bu, irrigation \$6 per acre-inch, fixed cost \$600/acre), for the statement in the Methods that the results are not sensitive to prices, Supplementary Table S6 and Fig. S6. Made by `code/champion/old-prices-summary.R`. |
+| `results/old_prices_design_summary.rds` | Each design's average water use and profit over years 1 to 30 with a corn price of \$4/bu, an irrigation cost of \$6 per acre-inch and a fixed cost of \$600/acre, for the statement in the Methods that the results are not sensitive to prices, Supplementary Table S6 and Fig. S6. Made by `code/champion/old-prices-summary.R`. |
 | `run_all.R` | Runs the steps in order. |
 
 There is no step 3.
