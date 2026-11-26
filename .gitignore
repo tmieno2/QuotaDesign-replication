@@ -10,6 +10,7 @@ results/*.rds
 !results/policy_agreement.rds
 !results/penalty_mechanism.rds
 !results/old_prices_design_summary.rds
+!results/price_comparison.rds
 results/*.RData
 data/processed/*
 !data/processed/.gitkeep
