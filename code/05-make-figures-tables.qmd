@@ -499,6 +499,31 @@ ggsave(
 )
 ```
 
+### Under the current and the earlier prices (Supplementary Fig. S6)
+
+The same figure beside its version under the earlier prices (corn \$4/bu, irrigation \$6 per acre-inch), from `results/old_prices_design_summary.rds` (made by `code/champion/old-prices-summary.R`).
+
+```{r}
+ef_prices <-
+  rbind(
+    ef_plot_data[, .(max_co_ratio, ir, profit, prices = "Corn $6/bu, irrigation $6.25/acre-inch (main analysis)")],
+    readRDS(res_path("old_prices_design_summary.rds"))[ir30 >= 8 & ir30 <= 11, .(max_co_ratio, ir = ir30, profit = profit30, prices = "Corn $4/bu, irrigation $6/acre-inch")]
+  ) %>%
+  .[, prices := factor(prices, levels = unique(prices))]
+
+g_ef_frontier_co_prices <-
+  ggplot(data = ef_prices) +
+  geom_point(aes(y = profit, x = ir, color = factor(max_co_ratio)), size = 0.6) +
+  facet_wrap(~prices, scales = "free_y") +
+  scale_color_viridis_d(name = "Maximum Carry-over Ratio", direction = -1) +
+  xlab("Average Annual Irrigation (inches)") +
+  ylab("Average Annual Profit ($/acre)") +
+  theme_ef +
+  guides(colour = guide_legend(override.aes = list(size = 3)))
+
+ggsave(g_ef_frontier_co_prices, file = fig_path("g_ef_frontier_co_prices.png"), width = 9, height = 5, dpi = 600)
+```
+
 ### Presentation
 
 ```{r}
