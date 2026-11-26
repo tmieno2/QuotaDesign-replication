@@ -391,7 +391,7 @@ up to the first point at or above $W_{\max}$. Because $W_{\min}$ is a whole numb
 
 # Cumulative Water-Use Trajectories at a Representative Frontier Point
 
-The main text (*Designs with Full Carry-over Are More Cost-effective*) argues that designs which deliver the same long-term average water use produce similar cumulative water-use trajectories, so their effects on aquifer depth would also be similar. Figure S5 illustrates this for one pair of designs; it does not test the argument for other designs or for a model with aquifer dynamics.
+The main text (*Full Carry-over Reaches Any Water-use Target at the Least Cost to Farmers*) argues that designs which deliver the same long-term average water use produce similar cumulative water-use trajectories, so their effects on aquifer depth would also be similar. Figure S5 illustrates this for one pair of designs; it does not test the argument for other designs or for a model with aquifer dynamics.
 
 We select two designs with essentially the same mean annual irrigation, near 9 inches, at opposite extremes of the carry-over dimension: the most profitable design at this water use ($AQ = 9.25$, $AL = 3$, $\tau = 3$, $\gamma = 2$; full carry-over), and the least profitable design at this water use ($AQ = 10$, $AL = 1$, $\tau = 0$, $\gamma = 2$; no carry-over). Both designs deliver an average annual water use of 9.16 inches over 50 years (residual mismatch 0.001 inches), while their 50-year mean per-acre profits differ by approximately \$24 per year (\$174.59 versus \$150.42). For each design, we compute the year-by-year cumulative water use by summing the simulated mean annual irrigation from year 1 to year $t$, for $t = 1, \dots, 50$, averaged across the 500,000 simulated farmers.
 
@@ -406,7 +406,7 @@ knitr::include_graphics(here::here("writing/figures/g_cumulative_paths.png"))
 
 Note: Both designs deliver approximately the same long-term average annual water use (9.16 inches). The maximum within-horizon gap between the two cumulative trajectories is 4.1 inches at year 12, or 0.9 percent of the year-50 cumulative use; by year 50 the two trajectories coincide to within 0.1 inches.
 
-Cumulative water-use trajectories under the most and least profitable designs with mean annual irrigation near 9 inches (main text, *Designs with Full Carry-over Are More Cost-effective*).
+Cumulative water-use trajectories under the most and least profitable designs with mean annual irrigation near 9 inches (main text, *Full Carry-over Reaches Any Water-use Target at the Least Cost to Farmers*).
 :::
 
 The two trajectories track each other closely throughout the 50-year horizon, with the no-carry-over design pumping marginally more in the first decade and the full-carry-over design catching up thereafter. For this pair, the difference in profit is therefore not explained by a difference in cumulative withdrawal.
