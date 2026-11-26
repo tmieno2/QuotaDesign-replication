@@ -499,9 +499,9 @@ ggsave(
 )
 ```
 
-### Under the current and the earlier prices (Supplementary Fig. S6)
+### At corn prices of \$6/bu and \$4/bu (Supplementary Fig. S6)
 
-The same figure beside its version under the earlier prices (corn \$4/bu, irrigation \$6 per acre-inch), from `results/old_prices_design_summary.rds` (made by `code/champion/old-prices-summary.R`).
+The same figure beside its version with a corn price of \$4/bu and an irrigation cost of \$6 per acre-inch, from `results/old_prices_design_summary.rds` (made by `code/champion/old-prices-summary.R`).
 
 ```{r}
 ef_prices <-

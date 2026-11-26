@@ -28,7 +28,7 @@ library(ggthemes)
 \setcounter{table}{0}
 ```
 
-This Supplementary Information provides additional detail on quota designs in practice, supporting figures referenced in the main text, simulation results at alternative annual quota levels, why long-run water use is not monotone in the penalty multiplier, why water use rises above the quota after the first year under a multiplier of 1, the formal model, calibration and simulation details, cumulative water-use trajectories for two designs, and the results under earlier prices.
+This Supplementary Information provides additional detail on quota designs in practice, supporting figures referenced in the main text, simulation results at alternative annual quota levels, why long-run water use is not monotone in the penalty multiplier, why water use rises above the quota after the first year under a multiplier of 1, the formal model, calibration and simulation details, cumulative water-use trajectories for two designs, and the results with a corn price of \$4/bu.
 
 # Quota Designs in Practice {#sec-quota-practice}
 
@@ -411,9 +411,9 @@ Cumulative water-use trajectories under the most and least profitable designs wi
 
 The two trajectories track each other closely throughout the 50-year horizon, with the no-carry-over design pumping marginally more in the first decade and the full-carry-over design catching up thereafter. For this pair, the difference in profit is therefore not explained by a difference in cumulative withdrawal.
 
-# Results Under Earlier Prices {#sec-prices}
+# Results With a Corn Price of \$4/bu {#sec-prices}
 
-The main analysis uses a corn price of \$6/bu, an irrigation cost of \$6.25/acre-inch and a fixed cost of \$910/acre (Methods). We also ran the full analysis with a corn price of \$4/bu, an irrigation cost of \$6/acre-inch and a fixed cost of \$600/acre, the values of an earlier version of this study. The fixed cost changes profit levels only, so the differences below come from the corn price and the irrigation cost.
+The main analysis uses a corn price of \$6/bu, an irrigation cost of \$6.25/acre-inch and a fixed cost of \$910/acre (Methods). We also ran the full analysis with a corn price of \$4/bu, an irrigation cost of \$6/acre-inch and a fixed cost of \$600/acre. The fixed cost changes profit levels only, so the differences below come from the corn price and the irrigation cost.
 
 ```{r}
 #| label: prices-prepare
@@ -465,17 +465,17 @@ key_tbl <- key[key_labels, on = "result"]
 fmt <- function(x, d) mapply(function(v, k) formatC(v, format = "f", digits = k, big.mark = ","), x, d)
 ```
 
-@tbl-prices-designs compares the designs within each annual quota. Average water use over the first 30 years changes by at most `r ceiling(max(by_quota$ir_change) * 100) / 100` inch in any design, and the order of designs by average profit is nearly the same under both prices (rank correlation at least `r floor(min(by_quota$rank_cor) * 1000) / 1000`). The gap in average profit between the most and least profitable designs is `r round(min(by_quota$gap_cut))` to `r round(max(by_quota$gap_cut))`% smaller under the earlier prices. @fig-prices-frontier repeats Fig. 4 of the main text under both prices: under both, designs with full carry-over form the upper edge.
+@tbl-prices-designs compares the designs within each annual quota. Average water use over the first 30 years changes by at most `r ceiling(max(by_quota$ir_change) * 100) / 100` inch in any design, and the order of designs by average profit is nearly the same under both prices (rank correlation at least `r floor(min(by_quota$rank_cor) * 1000) / 1000`). The gap in average profit between the most and least profitable designs is `r round(min(by_quota$gap_cut))` to `r round(max(by_quota$gap_cut))`% smaller at \$4/bu. @fig-prices-frontier repeats Fig. 4 of the main text under both prices: under both, designs with full carry-over form the upper edge.
 
 @tbl-prices-key gives the numbers behind each result of the main text under both prices. Under both prices, a longer allocation period raises profit without carry-over but earns less than a 1-year allocation with full carry-over; raising the carry-over ratio above 0.75 (3-year allocation) or 0.5 (5-year allocation) adds little, while under a 1-year allocation profit still rises between ratios of 2 and 3; banked quota is negative under a multiplier of 1 and positive under a multiplier of 2; long-run use under a 5-year allocation is lower with a multiplier of 1.5 than with 1 or 2; endowments raise profit; and under full carry-over profit varies less while some farmers irrigate more in year 10 than any farmer without carry-over.
 
 ```{r}
 #| label: tbl-prices-designs
-#| tbl-cap: "Designs within each annual quota ($AQ$) under the current prices (corn \\$6/bu, irrigation \\$6.25/acre-inch) and the earlier prices (\\$4/bu, \\$6/acre-inch); averages over the first 30 years. Use change: largest difference in average water use between the two prices among the designs with that annual quota, in inches. Rank correlation: Spearman rank correlation between the designs' average profits under the two prices; it equals 1 when the order of designs is the same. Profit gap: average profit of the most profitable design minus that of the least profitable design, in \\$/acre per year."
+#| tbl-cap: "Designs within each annual quota ($AQ$) at a corn price of \\$6/bu (main analysis; irrigation \\$6.25/acre-inch) and \\$4/bu (irrigation \\$6/acre-inch); averages over the first 30 years. Use change: largest difference in average water use between the two prices among the designs with that annual quota, in inches. Rank correlation: Spearman rank correlation between the designs' average profits under the two prices; it equals 1 when the order of designs is the same. Profit gap: average profit of the most profitable design minus that of the least profitable design, in \\$/acre per year."
 knitr::kable(
   by_quota[, .(annual_quota, round(ir_change, 2), round(rank_cor, 3), round(gap_new, 1), round(gap_old, 1), round(gap_cut))],
   format = "latex", booktabs = TRUE, linesep = "", escape = FALSE,
-  col.names = c("$AQ$ (inches)", "Use change", "Rank correlation", "Profit gap, current", "Profit gap, earlier", "Gap smaller by (\\%)")
+  col.names = c("$AQ$ (inches)", "Use change", "Rank correlation", "Profit gap, \\$6/bu", "Profit gap, \\$4/bu", "Gap smaller by (\\%)")
 )
 ```
 
@@ -487,16 +487,16 @@ knitr::include_graphics(here::here("writing/figures/g_ef_frontier_co_prices.png"
 ```
 :::
 
-Average profit against average irrigation over the first 30 years for all quota designs, under the current prices (left; the same as Fig. 4 of the main text) and the earlier prices (right). Each point is one design; colours indicate the maximum carry-over ratio. Designs shown have average irrigation between 8 and 11 inches. The profit scales differ between the panels.
+Average profit against average irrigation over the first 30 years for all quota designs, at a corn price of \$6/bu (left; the main analysis, the same as Fig. 4 of the main text) and \$4/bu (right). Each point is one design; colours indicate the maximum carry-over ratio. Designs shown have average irrigation between 8 and 11 inches. The profit scales differ between the panels.
 :::
 
 ```{r}
 #| label: tbl-prices-key
-#| tbl-cap: "Results of the main text under the current prices (corn \\$6/bu, irrigation \\$6.25/acre-inch, fixed cost \\$910/acre) and the earlier prices (\\$4/bu, \\$6/acre-inch, \\$600/acre). Annual quota 10 inches; unless stated, 1-year allocation, full carry-over (maximum carry-over ratio of 3) and penalty multiplier 2. Totals over 50 years are undiscounted sums of average annual profit per acre. Fig.: the main-text figure the result belongs to."
+#| tbl-cap: "Results of the main text at a corn price of \\$6/bu (main analysis; irrigation \\$6.25/acre-inch, fixed cost \\$910/acre) and \\$4/bu (irrigation \\$6/acre-inch, fixed cost \\$600/acre). Annual quota 10 inches; unless stated, 1-year allocation, full carry-over (maximum carry-over ratio of 3) and penalty multiplier 2. Totals over 50 years are undiscounted sums of average annual profit per acre. Fig.: the main-text figure the result belongs to."
 knitr::kable(
   key_tbl[, .(fig, gsub("([$%])", "\\\\\\1", label), fmt(current, digits), fmt(old, digits))],
   format = "latex", booktabs = TRUE, linesep = "", escape = FALSE, align = c("l", "p{10cm}", "r", "r"),
-  col.names = c("Fig.", "Result", "Current", "Earlier")
+  col.names = c("Fig.", "Result", "\\$6/bu", "\\$4/bu")
 )
 ```
 
