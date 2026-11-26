@@ -1,14 +1,15 @@
 # QuotaDesign model for the Champion crop data with seasonal stopping levels.
 #
-# Same model as the paper's code/R/backward_induction.R (solve_BI) and code/R/simulate.R
-# (sim_path): balance rule, carry-over cap, penalty, rainfed only when the balance is negative,
+# Same model as the earlier version's code/R/backward_induction.R (solve_BI) and code/R/simulate.R
+# (sim_path), in commit da8b57e of the replication repository: balance rule, carry-over cap, penalty, rainfed only when the balance is negative,
 # horizon of about 50 years, and the simulation follows the policy of the first allocation
 # period. Two implementation differences, both needed for about 10,000 choices and both checked
-# against the paper's saved results (code/Test/pilot-stopping-level/report.md):
+# against the earlier version's saved results (code/Test/pilot-stopping-level/report.md in the
+# project's working repository, not in the replication repository):
 #   - the quota grid is uniform with a step of dW inches (0.25), and inside the solver each
 #     year's irrigation is rounded to whole grid steps, so the expected next-year value of every
 #     grid point and every choice is one matrix product;
-#   - the terminal value is the paper's one-year payoff, max_s E[profit + 100 * min(0, W - ir)],
+#   - the terminal value is the earlier version's one-year payoff, max_s E[profit + 100 * min(0, W - ir)],
 #     computed on the grid instead of through a smoothed fit.
 # The simulation uses the exact irrigation of each year.
 
