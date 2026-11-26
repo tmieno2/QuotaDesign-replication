@@ -1,0 +1,102 @@
+---
+title: "Champion crop data: list of choices"
+params:
+  grid_file: data/raw/champion_qd/grid_1980_2025.rds
+  stop_file: data/raw/champion_qd/grid_stop_1980_2025.rds
+  out_dir: data/processed/champion
+  fig_dir: writing/figures
+---
+
+# Purpose
+
+Stage 1 of the Champion rerun (replaces 01-data-prep.qmd and the data part of 02-1-solve-DP.qmd for this data set). Reads the AquaCrop tables for Champion (Chase County, NE), with and without a seasonal stopping level, and builds the farmer's list of choices with the rule used in the MYFA project (`load_choices()` in `code/champion/R/model.R`):
+
+1. mean irrigation and mean yield of every strategy (including no irrigation);
+2. keep the strategies on the frontier of mean yield against mean irrigation;
+3. in each 0.05-inch bin of mean irrigation, keep the one with the highest mean yield;
+4. each kept strategy is a choice without a stopping level and with every stopping level below its largest single-year irrigation.
+
+Unlike the paper's rule (best strategy per bin without comparing bins), step 2 removes strategies that another strategy beats with no more water.
+
+# Inputs
+
++ `params$grid_file`: strategies without a stopping level (columns year, practice, smt1 to smt4, refill_pct, well_gpm, max_irr_mm, yield_bu, ir_acin).
++ `params$stop_file`: the selected strategies at each stopping level (columns year, smt1 to smt4, refill_pct, stop_in, yield_bu, ir_acin).
+
+# Outputs
+
++ `<out_dir>/smt-yield.rds`: `base_data` (smt, year, yield, ir, profit), read by `02-solve-simulate.R`.
++ `<out_dir>/strategies.rds`: one row per choice (smt, sid, stop, e_ir, e_y).
++ `<fig_dir>/g_ef_frontier.png`: mean yield against mean irrigation of all strategies and of the choices.
+
+```{r}
+#| include: false
+library(data.table)
+library(ggplot2)
+source(here::here("code/champion/R/model.R"))
+abs_path <- function(p) if (startsWith(p, "/") || startsWith(p, "~")) path.expand(p) else here::here(p)
+dir.create(abs_path(params$out_dir), recursive = TRUE, showWarnings = FALSE)
+dir.create(abs_path(params$fig_dir), recursive = TRUE, showWarnings = FALSE)
+```
+
+# Build the choices
+
+```{r}
+ch <- load_choices(abs_path(params$grid_file), abs_path(params$stop_file))
+base_data <- ch$base_data
+strategies <- ch$strategies
+saveRDS(base_data, file.path(abs_path(params$out_dir), "smt-yield.rds"))
+saveRDS(strategies, file.path(abs_path(params$out_dir), "strategies.rds"))
+```
+
+```{r}
+e <- base_data[, .(e_pi = mean(profit), e_ir = mean(ir), max_ir = max(ir)), by = smt]
+best <- e[which.max(e_pi)]
+c(
+  choices = nrow(strategies),
+  strategies_without_stop = strategies[is.na(stop), .N],
+  weather_years = uniqueN(base_data$year),
+  unconstrained_mean_ir = round(best$e_ir, 2),
+  unconstrained_max_ir = round(best$max_ir, 2),
+  largest_single_year_ir = round(max(base_data$ir), 2)
+)
+```
+
+Largest gaps in mean yield between neighbouring strategies without a stopping level, up to 6 inches of mean irrigation (the paper's data had a jump of about 15.7 bu at about 1.7 inches):
+
+```{r}
+strategies[is.na(stop) & e_ir <= 6][order(e_ir)][, .(e_ir, e_y, gap_bu = e_y - shift(e_y))][order(-gap_bu)][1:5]
+```
+
+# Figure
+
+```{r}
+all_strat <- as.data.table(readRDS(abs_path(params$grid_file)))[
+  , .(e_ir = mean(ir_acin), e_y = mean(yield_bu)), by = .(practice, smt1, smt2, smt3, smt4, refill_pct)]
+panels <- c("Without a stopping level", "With a stopping level")
+types <- c("All strategies", "Kept strategies with a stopping level", "Kept strategies")
+kept <- strategies[is.na(stop), .(type = types[3], e_ir, e_y)]
+pts <- rbind(
+  all_strat[, .(panel = panels[1], type = types[1], e_ir, e_y)],
+  strategies[!is.na(stop), .(panel = panels[2], type = types[2], e_ir, e_y)],
+  kept[, .(panel = panels[1], type, e_ir, e_y)],
+  kept[, .(panel = panels[2], type, e_ir, e_y)]
+)
+pts[, `:=`(panel = factor(panel, panels), type = factor(type, types))]
+setorder(pts, type) # red drawn last, on top
+g_ef_frontier <-
+  ggplot(pts, aes(x = e_ir, y = e_y, color = type, size = type)) +
+  geom_point() +
+  facet_wrap(~panel) +
+  scale_color_manual(name = NULL, values = setNames(c("grey70", "#2c7fb8", "red"), types)) +
+  scale_size_manual(values = setNames(c(0.3, 0.2, 0.8), types), guide = "none") +
+  guides(color = guide_legend(override.aes = list(size = 2))) +
+  xlab("Expected irrigation (inches)") +
+  ylab("Expected yield (bu/acre)") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+g_ef_frontier
+ggsave(file.path(abs_path(params$fig_dir), "g_ef_frontier.png"), g_ef_frontier, width = 8, height = 4.5, dpi = 400)
+```
+
+Left: every strategy without a stopping level (grey), with the kept ones in red. Right: the kept strategies run with each stopping level (blue); these are separate runs, not a subset of the grey points. The red points are repeated on the right for reference.

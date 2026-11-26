@@ -1,5 +1,9 @@
 ---
 title: Make figures for illustrating the results
+params:
+  res_dir: results
+  fig_dir: writing/figures
+  cum_target: auto
 ---
 
 # Purpose
@@ -67,12 +71,26 @@ library(flextable)
 library(officer)
 ```
 
+## Folders
+
+`params$res_dir` holds the simulation results read here and the tables written here; `params$fig_dir` receives the figures. The defaults are the folders the manuscripts read (`results`, `writing/figures`). A path starting with `/` is used as given; otherwise it is relative to the project root.
+
+```{r}
+#| label: folders
+abs_dir <- function(p) if (startsWith(p, "/")) p else here::here(p)
+res_root <- abs_dir(params$res_dir)
+fig_root <- abs_dir(params$fig_dir)
+dir.create(fig_root, recursive = TRUE, showWarnings = FALSE)
+res_path <- function(f) file.path(res_root, f)
+fig_path <- function(f) file.path(fig_root, f)
+```
+
 ## Load simulation results
 
 Main simulation output from 03-1. Every figure block below filters and reshapes this object before plotting.
 
 ```{r}
-sim_results <- readRDS(here::here("results/simulation/sim_results_all.rds"))
+sim_results <- readRDS(res_path("simulation/sim_results_all.rds"))
 ```
 
 ## Set up a theme
@@ -140,7 +158,7 @@ path_data <-
 
 ggsave(
   g_AQ_10_pen_2_co_varied,
-  file = here::here("writing/figures/path_AQ_10_pen_2_co_varied.png"),
+  file = fig_path("path_AQ_10_pen_2_co_varied.png"),
   width = 6.5,
   height = 6,
   dpi = 600
@@ -191,7 +209,7 @@ Restrict `path_data` to $\tau = 0$ so the only design variation is the allocatio
 
 ggsave(
   g_AQ_10_pen_2_al_varied,
-  file = here::here("writing/figures/path_AQ_10_pen_2_al_varied_presentation.png"),
+  file = fig_path("path_AQ_10_pen_2_al_varied_presentation.png"),
   width = 12,
   height = 7.2,
   dpi = 300
@@ -238,7 +256,7 @@ g_AQ_10_pen_2_co_varied_presentation <-
 
 ggsave(
   g_AQ_10_pen_2_co_varied_presentation,
-  file = here::here("writing/figures/path_AQ_10_pen_2_co_varied_presentation.png"),
+  file = fig_path("path_AQ_10_pen_2_co_varied_presentation.png"),
   width = 12,
   height = 7.2,
   dpi = 300
@@ -291,7 +309,7 @@ path_data_AQ_10_co_1_pen_varied <-
 
 ggsave(
   g_AQ_10_co_1_pen_varied,
-  file = here::here("writing/figures/path_AQ_10_co_1_pen_varied.png"),
+  file = fig_path("path_AQ_10_co_1_pen_varied.png"),
   width = 6.5,
   height = 6,
   dpi = 600
@@ -317,7 +335,7 @@ g_AQ_10_co_1_pen_varied_presentation <-
 
 ggsave(
   g_AQ_10_co_1_pen_varied_presentation,
-  file = here::here("writing/figures/path_AQ_10_co_1_pen_varied_presentation.png"),
+  file = fig_path("path_AQ_10_co_1_pen_varied_presentation.png"),
   width = 12,
   height = 7.2,
   dpi = 300
@@ -328,24 +346,31 @@ ggsave(
 
 This figure provides empirical support for the conditioning argument in Section 4.3.1 of the main manuscript: that designs at the same long-term average water use produce approximately the same cumulative water-use trajectory across the 50-year simulation horizon, not just at its endpoint.
 
-We identify two designs that sit at essentially the same point on the cost-effectiveness frontier near 9 inches of mean annual irrigation but on opposite ends of the profit dimension: a full-carry-over design (max_co_ratio = 3) and a no-carry-over design (max_co_ratio = 0). For each design we cumulatively sum the per-year mean irrigation produced by the Monte Carlo simulation in 03-1, then plot the two cumulative paths against the year.
+We take the designs whose 50-year mean irrigation is within 0.01 inch of `params$cum_target` and keep the most profitable one (ties between carry-over caps go to the largest cap) and the least profitable one. With the default `cum_target: auto` the target is the value between 8.75 and 9.25 inches (step 0.005) at which the profit difference between the two designs is largest. For each design we cumulatively sum the per-year mean irrigation produced by the Monte Carlo simulation in 03-1, then plot the two cumulative paths against the year.
 
 ```{r}
-cum_pair_data <-
-  sim_results %>%
-  .[period <= 50, ] %>%
-  .[(annual_quota == 9.25 & alloc_year == 5 & max_co_ratio == 3 & pen_ratio == 2.0) |
-    (annual_quota == 9.50 & alloc_year == 3 & max_co_ratio == 0 & pen_ratio == 1.0), ] %>%
-  .[order(period), ] %>%
-  .[, cum_ir := cumsum(ir), by = .(annual_quota, alloc_year, max_co_ratio, pen_ratio)] %>%
-  .[, design := factor(fifelse(max_co_ratio == 3, "eff", "ineff"), levels = c("eff", "ineff"))]
+cum_ir50 <- sim_results[period <= 50, .(ir50 = mean(ir), pi50 = mean(profit)), by = .(annual_quota, alloc_year, max_co_ratio, pen_ratio)]
+cum_band <- function(t) cum_ir50[abs(ir50 - t) < 0.01]
+cum_target <- if (identical(params$cum_target, "auto")) {
+  tt <- seq(8.75, 9.25, by = 0.005)
+  tt[which.max(sapply(tt, function(t) { x <- cum_band(t)$pi50; if (length(x) < 2) 0 else diff(range(x)) }))]
+} else as.numeric(params$cum_target)
+cum_pair_ids <- cum_band(cum_target)[order(-round(pi50, 2), -max_co_ratio)][c(1, .N)][, design := factor(c("eff", "ineff"), levels = c("eff", "ineff"))]
+print(cum_target); print(cum_pair_ids)
 
-cum_pair_eff_label   <-
-  bquote("Most-efficient (full carry-over) (" *
-           AQ == 9.25 * "," ~ AL == 5 * "," ~ tau == 3 * "," ~ gamma == 2 * ")")
-cum_pair_ineff_label <-
-  bquote("Least-efficient (no carry-over) (" *
-           AQ == 9.5 * "," ~ AL == 3 * "," ~ tau == 0 * "," ~ gamma == 1 * ")")
+cum_pair_data <-
+  sim_results[period <= 50, ] %>%
+  .[cum_pair_ids[, .(annual_quota, alloc_year, max_co_ratio, pen_ratio, design)], on = .(annual_quota, alloc_year, max_co_ratio, pen_ratio)] %>%
+  .[order(period), ] %>%
+  .[, cum_ir := cumsum(ir), by = design]
+
+cum_pair_label <- function(d, what) {
+  co <- fcase(d$max_co_ratio == 3, "full carry-over", d$max_co_ratio == 0, "no carry-over", default = paste("carry-over cap", d$max_co_ratio))
+  bquote(.(paste0(what, " (", co, ") (")) *
+           AQ == .(d$annual_quota) * "," ~ AL == .(d$alloc_year) * "," ~ tau == .(d$max_co_ratio) * "," ~ gamma == .(d$pen_ratio) * ")")
+}
+cum_pair_eff_label   <- cum_pair_label(cum_pair_ids[1], "Most-efficient")
+cum_pair_ineff_label <- cum_pair_label(cum_pair_ids[2], "Least-efficient")
 
 cum_pair_cols <- viridisLite::rocket(2, direction = -1, end = 0.9)
 
@@ -370,7 +395,7 @@ cum_pair_cols <- viridisLite::rocket(2, direction = -1, end = 0.9)
 
 ggsave(
   g_cumulative_paths,
-  file = here::here("writing/figures/g_cumulative_paths.png"),
+  file = fig_path("g_cumulative_paths.png"),
   width = 6.5,
   height = 5,
   dpi = 300
@@ -404,7 +429,7 @@ g_cumulative_paths_presentation <-
 
 ggsave(
   g_cumulative_paths_presentation,
-  file = here::here("writing/figures/g_cumulative_paths_presentation.png"),
+  file = fig_path("g_cumulative_paths_presentation.png"),
   width = 12,
   height = 7.2,
   dpi = 300
@@ -433,7 +458,7 @@ ef_plot_data <-
   ), by = .(annual_quota, max_co_ratio, pen_ratio, alloc_year)] %>%
   .[ir >= 8 & ir <= 11, ]
 
-saveRDS(ef_plot_data, here::here("results/efficiency_plot_data.rds"))
+saveRDS(ef_plot_data, res_path("efficiency_plot_data.rds"))
 ```
 
 
@@ -467,7 +492,7 @@ Scatter in (irrigation, profit) space colored by $\tau$. Each point is one desig
 
 ggsave(
   g_ef_frontier_co,
-  file = here::here("writing/figures/g_ef_frontier_co.png"),
+  file = fig_path("g_ef_frontier_co.png"),
   width = 6,
   height = 5,
   dpi = 600
@@ -507,7 +532,7 @@ ggsave(
 
 ggsave(
   g_ef_frontier_co_presentation,
-  file = here::here("writing/figures/g_ef_frontier_co_presentation.png"),
+  file = fig_path("g_ef_frontier_co_presentation.png"),
   width = 12,
   height = 7.2,
   dpi = 300
@@ -537,7 +562,7 @@ Same scatter, recolored by $AL$. Brewer Spectral palette for the discrete alloca
 )
 ggsave(
   g_ef_frontier_apl,
-  file = here::here("writing/figures/g_ef_frontier_apl.png"),
+  file = fig_path("g_ef_frontier_apl.png"),
   width = 6,
   height = 5,
   dpi = 300
@@ -567,7 +592,7 @@ Same scatter, recolored by $\gamma$.
 
 ggsave(
   g_ef_frontier_pen,
-  file = here::here("writing/figures/g_ef_frontier_pen.png"),
+  file = fig_path("g_ef_frontier_pen.png"),
   width = 6,
   height = 5,
   dpi = 300
@@ -580,7 +605,7 @@ ggsave(
 Load the simulation results with endowment:
 
 ```{r}
-sim_results_with_end <- readRDS(here::here("results/sim_results_with_end.rds"))
+sim_results_with_end <- readRDS(res_path("sim_results_with_end.rds"))
 ```
 
 ## Example path
@@ -589,7 +614,7 @@ sim_results_with_end <- readRDS(here::here("results/sim_results_with_end.rds"))
 + maximum carry-over ratio: 3
 + penalty multiplier: 2
 
-One-design illustration of how the initial endowment is drawn down over time. Subtract 10 from `W_start` to isolate banked quota above the within-period base ($AQ = 10$). Endowments shown: $\{0, 5, 10, 15\}$ inches; horizon trimmed to 20 years.
+One-design illustration of how the initial endowment is drawn down over time. Subtract 10 from `W_start` to isolate banked quota above the within-period base ($AQ = 10$). Endowments shown: $\{0, 5, 10\}$ inches; horizon trimmed to 20 years.
 
 ```{r}
 plot_data_ex_end <-
@@ -598,7 +623,7 @@ plot_data_ex_end <-
   .[alloc_year == 1, ] %>%
   .[max_co_ratio == 3, ] %>%
   .[pen_ratio == 2, ] %>%
-  .[endowment %in% c(0, 5, 10, 15), ] %>%
+  .[endowment %in% c(0, 5, 10), ] %>%
   .[, .(profit, ir, banked_W, endowment, period)] %>%
   melt(id.vars = c("endowment", "period")) %>%
   .[, type := case_when(
@@ -632,7 +657,7 @@ plot_data_ex_end <-
 )
 
 ggsave(
-  here::here("writing/figures/g_ex_end.png"), g_ex_end,
+  fig_path("g_ex_end.png"), g_ex_end,
   height = 5,
   width = 5,
   dpi = 300
@@ -683,7 +708,7 @@ plot_data_ex_end_presentation <-
 )
 
 ggsave(
-  here::here("writing/figures/g_ex_end_presentation.png"), g_ex_end_presentation,
+  fig_path("g_ex_end_presentation.png"), g_ex_end_presentation,
   width = 12,
   height = 7.2,
   dpi = 300
@@ -710,11 +735,11 @@ dif_results <-
   zero_end_results[non_zero_end_results, on = .(annual_quota, alloc_year, max_co_ratio, pen_ratio)] %>%
   .[, end_value := tot_profit - base_profit]
 
-saveRDS(dif_results, here::here("results/end_value.rds"))
+saveRDS(dif_results, res_path("end_value.rds"))
 
 plot_data <-
   dif_results %>%
-  .[endowment %in% c(0, 5, 10, 15), ] %>%
+  .[endowment %in% c(0, 5, 10), ] %>%
   .[pen_ratio %in% c(1, 1.5, 2), ] %>%
   .[max_co_ratio %in% c(0, 0.5, 1, 1.5, 2, 3), ] %>%
   .[, pen_ratio_txt := paste0("Penalty Multiplier: ", pen_ratio)] %>%
@@ -733,14 +758,14 @@ plot_data <-
       end = 0.9
     ) +
     scale_x_continuous(breaks = c(0, 0.5, 1, 1.5, 2, 3)) +
-    scale_y_continuous(breaks = seq(0, 300, by = 50)) +
+    scale_y_continuous(breaks = scales::breaks_width(50)) +
     xlab("Maximum carry-over ratio") +
     ylab("Total value of the initial endowment ($/acre)") +
     theme_ef
 )
 
 
-ggsave(here::here("writing/figures/g_value_endowment.png"), g_value_endowment, height = 6, width = 6, dpi = 600)
+ggsave(fig_path("g_value_endowment.png"), g_value_endowment, height = 6, width = 6, dpi = 600)
 ```
 
 ### Presentation
@@ -767,7 +792,7 @@ ggsave(here::here("writing/figures/g_value_endowment.png"), g_value_endowment, h
       end = 0.9
     ) +
     scale_x_continuous(breaks = c(0, 0.5, 1, 1.5, 2, 3)) +
-    scale_y_continuous(breaks = seq(0, 300, by = 100)) +
+    scale_y_continuous(breaks = scales::breaks_width(100)) +
     xlab("Maximum carry-over ratio") +
     ylab("Total value of the initial endowment ($/acre)") +
     theme_bw() +
@@ -783,7 +808,7 @@ ggsave(here::here("writing/figures/g_value_endowment.png"), g_value_endowment, h
 )
 
 ggsave(
-  here::here("writing/figures/g_value_endowment_presentation.png"), g_value_endowment_presentation,
+  fig_path("g_value_endowment_presentation.png"), g_value_endowment_presentation,
   height = 7.2,
   width = 12,
   dpi = 300
@@ -800,7 +825,7 @@ library(ggplot2)
 library(viridis)
 
 dist_results <-
-  readRDS(here::here("results/sim_dist.rds")) %>%
+  readRDS(res_path("sim_dist.rds")) %>%
   .[period <= 10 & alloc_year == 1 & pen_ratio == 2, ] %>%
   .[, .(period, ir, profit, max_co_ratio)] %>%
   melt(id.vars = c("period", "max_co_ratio")) %>%
@@ -809,7 +834,7 @@ dist_results <-
     variable == "profit" ~ "Profit ($/acre)"
   )]
 
-saveRDS(dist_results, here::here("results/dist_results_year_10.rds"))
+saveRDS(dist_results, res_path("dist_results_year_10.rds"))
 
 (
   g_variability <-
@@ -843,7 +868,7 @@ saveRDS(dist_results, here::here("results/dist_results_year_10.rds"))
 )
 
 
-ggsave(here::here("writing/figures/g_variability.png"), g_variability, height = 6, width = 6.5, dpi = 600)
+ggsave(fig_path("g_variability.png"), g_variability, height = 6, width = 6.5, dpi = 600)
 
 ```
 
@@ -860,7 +885,7 @@ g_variability_presentation <-
     legend.title = element_text(size = 20)
   )
 
-ggsave(here::here("writing/figures/g_variability_presentation.png"), g_variability_presentation, height = 7, width = 12, dpi = 300)
+ggsave(fig_path("g_variability_presentation.png"), g_variability_presentation, height = 7, width = 12, dpi = 300)
 ```
 
 # Quota design tables
@@ -878,10 +903,10 @@ library(officer)
 quota_design_data <-
   data.table(
     nrd = c("Upper Niobrara White", "North Platte", "South Platte", "Tri-Basin", "Upper Republican", "Middle Republican", "Lower Republican", "Lower Platte North", "Lower Platte South", "Upper Elkhorn", "Lower Elkhorn ", "Upper Big Blue", "Little Blue", "Nemaha"),
-    allocation_length = c(5, 5, 3, 3, 5, 5, 5, 3, 3, 5, 1, 3, 5, 3),
+    allocation_length = c("5", "5", "3", "3", "5", "5", "5", "3 (rolling)", "3 (rolling)", "5", "1", "3", "5", "3"),
     annual_quota = c("13", "14", "13/14/16", "9", "12.5", "12", "9", "9", "7", "15/9", "8-15", "10", "13", "12"),
-    carry_over = c("min(32.5, QS)", "min(24, QS)", "min(10, QS)", "min(9, QS)", "QS", "min(12, QS)", "min(9, QS)", "QS", "QS", "min(5, QS)", "0 x QS", "0.1 x QS", "min(8, QS)", "min(12, QS)"),
-    penalty = c("I{QD < 2} QD + \n(1-I{QD < 2}) x (2 + 2 x (QD-2))", "Not known", "I{QD < 3} QD+\n(1-I{QD < 3}) x (3 + 2 x (QD-3))", "2 x QD", "2 x QD", "2 x QD", "I{QD < 3} QD +\n(1-I{QD < 3}) x (3 + 2 x (QD-3))", "6 x QD", "2 x QD", "5 x QD", "Reduces next 2-yr quota", "Not known", "2 x QD", "QD")
+    carry_over = c("min(32.5, QS)", "min(24, QS)", "min(10, QS)", "min(9, QS)", "QS", "min(12, QS)", "min(9, QS)", "None", "None", "min(5, QS)", "0 x QS", "min(3, QS)", "min(8, QS)", "min(12, QS)"),
+    penalty = c("I{QD < 2} QD + \n(1-I{QD < 2}) x (2 + 2 x (QD-2))", "2 x QD", "I{QD < 3} QD+\n(1-I{QD < 3}) x (3 + 2 x (QD-3))", "2 x QD", "2 x QD", "2 x QD", "I{QD < 3} QD +\n(1-I{QD < 3}) x (3 + 2 x (QD-3))", "6 x QD", "2 x QD", "5 x QD", "Reduces next 2-yr quota", "Not specified", "2 x QD", "QD")
   )
 
 (
@@ -924,15 +949,16 @@ quota_design_data <-
       sep = " "
     ) %>%
     footnote(
-      i = c(5, 8, 12), j = c(4, 1, 1), part = "body",
+      i = c(5, 8, 9, 12), j = c(4, 1, 1, 1), part = "body",
       value = as_paragraph(
         c(
-          " Full carry-over of unused quota (QS) is allowed, but balances above 7.5 inches mid-period trigger an additional 1-inch reduction.",
-          " Operates a rolling 3-year allocation: each year the use from 3 years prior drops out of the running total, rather than the period resetting at the end of 3 years. This rolling structure does not directly correspond to the discrete allocation-period framework used in this study.",
-          " Allocation rules not currently in effect (groundwater levels above the trigger threshold as of 2025); values shown are the prospective first-period parameters."
+          " Unused quota carries over in full, but at most 7.5 inches of carried-over quota may be used in an allocation period; each inch used above 7.5 inches costs 2 inches of carried-over quota.",
+          " Applies only in two special quantity subareas. A rolling 3-year allocation: the limit applies to every 3 consecutive years, rather than to fixed periods that restart every 3 years. This rolling structure is not covered by the fixed allocation periods modeled in this study. The penalty applies only when overuse exceeds 0.5 inch.",
+          " Applies only in the Dwight-Valparaiso-Brainard Special Management Area. A rolling 3-year allocation (see f), with a limit of 9 inches in any single year; exceeding either limit reduces the next allocation by 2 times the excess.",
+          " Allocation rules not in effect as of 2026 (groundwater levels above the trigger level); values shown are the rules for the first period: 30 inches over 3 years, with carry-over of at most 10% of the period's total allocation (3 inches)."
         )
       ),
-      ref_symbols = c(" e", " f", " g"),
+      ref_symbols = c(" e", " f", " g", " h"),
       inline = TRUE,
       sep = " "
     ) %>%
@@ -943,12 +969,12 @@ quota_design_data <-
 
 save_as_image(
   qd_table_NE,
-  here::here("writing/figures/qd_table_NE.png"),
+  fig_path("qd_table_NE.png"),
   width = 6,
   res = 600
 )
 
-saveRDS(qd_table_NE, here::here("results/qd_table_NE.rds"))
+saveRDS(qd_table_NE, res_path("qd_table_NE.rds"))
 ```
 
 ### Mini (for presentation)
@@ -979,7 +1005,7 @@ Four-NRD subset of the same table at projector-friendly font sizes.
   # add note on LPN, carry-over
 )
 
-save_as_image(qd_table_NE_presentation, here::here("writing/figures/qd_table_NE_presentation.png"), res = 400)
+save_as_image(qd_table_NE_presentation, fig_path("qd_table_NE_presentation.png"), res = 400)
 ```
 
 
@@ -1065,12 +1091,12 @@ ks_data <- tribble(
 
 save_as_image(
   qd_table_KS,
-  here::here("writing/figures/qd_table_KS.png"),
+  fig_path("qd_table_KS.png"),
   width = 6,
   res = 600
 )
 
-saveRDS(qd_table_KS, here::here("results/qd_table_KS.rds"))
+saveRDS(qd_table_KS, res_path("qd_table_KS.rds"))
 ```
 
 
@@ -1119,7 +1145,7 @@ gen_results_figures <- function(aq) {
 
   ggsave(
     g_AQ_pen_2_co_varied,
-    file = here::here(paste0("writing/figures/path_AQ_", aq, "_pen_2_co_varied.png")),
+    file = fig_path(paste0("path_AQ_", aq, "_pen_2_co_varied.png")),
     width = 6.5,
     height = 6,
     dpi = 300
