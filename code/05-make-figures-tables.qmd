@@ -369,8 +369,8 @@ cum_pair_label <- function(d, what) {
   bquote(.(paste0(what, " (", co, ") (")) *
            AQ == .(d$annual_quota) * "," ~ AL == .(d$alloc_year) * "," ~ tau == .(d$max_co_ratio) * "," ~ gamma == .(d$pen_ratio) * ")")
 }
-cum_pair_eff_label   <- cum_pair_label(cum_pair_ids[1], "Most-efficient")
-cum_pair_ineff_label <- cum_pair_label(cum_pair_ids[2], "Least-efficient")
+cum_pair_eff_label   <- cum_pair_label(cum_pair_ids[1], "Most profitable")
+cum_pair_ineff_label <- cum_pair_label(cum_pair_ids[2], "Least profitable")
 
 cum_pair_cols <- viridisLite::rocket(2, direction = -1, end = 0.9)
 
