@@ -18,8 +18,8 @@ library(dplyr)
 library(data.table)
 library(ggplot2)
 library(ggthemes)
-# a table header on two lines, right-aligned
-two_line <- function(a, b) sprintf("\\begin{tabular}[b]{@{}r@{}}%s\\\\%s\\end{tabular}", a, b)
+# a table header on two lines, centered
+two_line <- function(a, b) sprintf("\\begin{tabular}[b]{@{}c@{}}%s\\\\%s\\end{tabular}", a, b)
 ```
 
 ```{=tex}
@@ -204,7 +204,7 @@ $$
 #| tbl-cap: "Water accounting under full carry-over, annual quota 10 inches, years 16 to 50. $AL$: allocation period length; $\\gamma$: penalty multiplier. Overuse: water pumped beyond the remaining balance, averaged over all farmers and years. Quota removed: $(\\gamma - 1)$ times overuse. Overuse, quota removed and use are in inches per year. Banked quota: balance at the start of an allocation period minus the period's base quota $AL \\cdot AQ$, in inches."
 knitr::kable(
   acc[, .(alloc_year, pen_ratio, round(over, 3), round(removed, 3), round(use, 2), round(10 - removed, 2), round(bank, 1))],
-  format = "latex", booktabs = TRUE, linesep = "", escape = FALSE,
+  format = "latex", booktabs = TRUE, linesep = "", escape = FALSE, align = "c",
   col.names = c(two_line("$AL$", "(years)"), "$\\gamma$", "Overuse", two_line("Quota", "removed"),
                 "Use", two_line("$AQ$ minus", "quota removed"), two_line("Banked", "quota"))
 )
@@ -477,7 +477,7 @@ fmt <- function(x, d) mapply(function(v, k) formatC(v, format = "f", digits = k,
 #| tbl-cap: "Designs within each annual quota ($AQ$) at a corn price of \\$6/bu (main analysis; irrigation \\$6.25/acre-inch) and \\$4/bu (irrigation \\$6/acre-inch); averages over the first 30 years. Use change: largest difference in average water use between the two prices among the designs with that annual quota, in inches. Rank correlation: Spearman rank correlation between the designs' average profits under the two prices; it equals 1 when the order of designs is the same. Profit gap: average profit of the most profitable design minus that of the least profitable design, in \\$/acre per year."
 knitr::kable(
   by_quota[, .(annual_quota, round(ir_change, 2), round(rank_cor, 3), round(gap_new, 1), round(gap_old, 1), round(gap_cut))],
-  format = "latex", booktabs = TRUE, linesep = "", escape = FALSE,
+  format = "latex", booktabs = TRUE, linesep = "", escape = FALSE, align = "c",
   col.names = c(two_line("$AQ$", "(inches)"), two_line("Use", "change"), two_line("Rank", "correlation"),
                 two_line("Profit gap,", "\\$6/bu"), two_line("Profit gap,", "\\$4/bu"), two_line("Gap smaller", "by (\\%)"))
 )
