@@ -11,6 +11,7 @@ results/*.rds
 !results/penalty_mechanism.rds
 !results/old_prices_design_summary.rds
 !results/price_comparison.rds
+!results/grid_step_test.rds
 results/*.RData
 data/processed/*
 !data/processed/.gitkeep

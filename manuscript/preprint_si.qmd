@@ -378,6 +378,25 @@ up to the first point at or above $W_{\max}$. Because $W_{\min}$ is a whole numb
 
 **Continuation lookup.** During the backward step the next-period quota $W_{next}$ is computed from the transition equations with the rounded irrigation, clamped to $[W_{\min}, W_{\max}]$, and snapped to the nearest grid point in $W_{ls}$. Within an allocation period $W_{next}$ is already on the grid; at the end of a period the carry-over cap and the penalty multiplier can move it off the grid. The forward simulator rounds each farmer's balance to the nearest grid point, looks up the choice for that grid point, and subtracts the exact irrigation from the rounded balance, so the balance carried forward is the rounded one, not the exact one. A balance between $-0.125$ and 0 inch is therefore treated as 0, at which every choice is allowed. On average the rounding adds about 0.01 inch of quota per farmer-year, which is why long-run use is `r format(round(min(acc[, use - (10 - removed)]), 3), nsmall = 3)` to `r format(round(max(acc[, use - (10 - removed)]), 3), nsmall = 3)` inch above the annual quota minus the quota removed in @tbl-penalty-accounting.
 
+```{r}
+#| label: grid-step
+# check with a 0.05-inch step: the nine designs of Table S3 on both grids (code/champion/grid-step-test.R)
+gs_lr <- function(p) p > 15 & p <= 50
+gs_s <- readRDS(here::here("results/grid_step_test.rds"))[, .(
+  use = mean(ir[gs_lr(period)]), over = mean(over_in[gs_lr(period)]),
+  bank = mean(W_start[year_in_alloc == 1 & gs_lr(period)]) - 10 * alloc_year[1],
+  profit50 = sum(profit[period <= 50]), use50 = sum(ir[period <= 50]), use_y1 = ir[period == 1]),
+  by = .(alloc_year, pen_ratio, grid)][, acc_gap := use - (10 - (pen_ratio - 1) * over)]
+gs_s <- gs_s[grid == 0.25][gs_s[grid == 0.05], on = .(alloc_year, pen_ratio)] # columns starting with i.: 0.05-inch step
+setorder(gs_s, alloc_year, pen_ratio)
+gs_v <- function(al, pen, v) gs_s[alloc_year == al & pen_ratio == pen][[v]]
+gs_f <- function(x, d = 1) format(round(x, d), nsmall = d)
+gs_pen <- function(v) round(range(gs_s[pen_ratio == 1, get(v)] - gs_s[pen_ratio == 2, get(v)])) # over allocation periods
+gs_cost <- function(v) round(gs_v(1, 1, v) - gs_v(1, 2, v))
+```
+
+**Check with a 0.05-inch step.** To check that the step of 0.25 inch does not drive the results, we solved and simulated again, with a step of 0.05 inch, the nine designs of @tbl-penalty-accounting (annual quota 10 inches, full carry-over, penalty multipliers 1, 1.5 and 2, allocation periods of 1, 3 and 5 years; 500,000 farmers each). Across the nine designs, average use over years 16 to 50 changes by at most `r gs_f(gs_s[, max(abs(i.use - use))], 2)` inch, total profit over 50 years by at most `r gs_f(100 * gs_s[, max(abs(i.profit50 / profit50 - 1))])`%, and banked quota by at most `r gs_f(gs_s[, max(abs(i.bank - bank))], 2)` inch. Under a multiplier of 1, banked quota stays below zero: $`r gs_f(gs_v(1, 1, "i.bank"))`$, $`r gs_f(gs_v(3, 1, "i.bank"))`$ and $`r gs_f(gs_v(5, 1, "i.bank"))`$ inches under 1-, 3- and 5-year allocations, against $`r gs_f(gs_v(1, 1, "bank"))`$, $`r gs_f(gs_v(3, 1, "bank"))`$ and $`r gs_f(gs_v(5, 1, "bank"))`$ inches with the 0.25-inch step. Under a 5-year allocation, long-run use is still lower with a multiplier of 1.5 than with 2 (`r gs_f(gs_v(5, 1.5, "i.use"), 2)` and `r gs_f(gs_v(5, 2, "i.use"), 2)` inches). Raising the multiplier from 1 to 2 under a 1-year allocation costs \$`r gs_cost("i.profit50")` per acre over 50 years instead of the \$`r gs_cost("profit50")` reported in the main text. Across allocation periods, it lowers total pumping over 50 years by `r gs_pen("i.use50")[1]` to `r gs_pen("i.use50")[2]` inches instead of `r gs_pen("use50")[1]` to `r gs_pen("use50")[2]` inches. The largest change in a single year is in year 1 under a 3-year allocation and a multiplier of 1. Use falls from `r gs_f(gs_v(3, 1, "use_y1"))` to `r gs_f(gs_v(3, 1, "i.use_y1"))` inches, because a different choice is best at the starting balance of 30 inches; this design's total profit over 50 years changes by `r gs_f(100 * abs(gs_v(3, 1, "i.profit50") / gs_v(3, 1, "profit50") - 1), 2)`%. Long-run use differs from the annual quota minus the quota removed by at most `r gs_f(gs_s[, max(abs(i.acc_gap))], 3)` inch, against `r gs_f(gs_s[, max(abs(acc_gap))], 3)` inch with the 0.25-inch step, consistent with the rounding of the balance described above. The script is `code/champion/grid-step-test.R`.
+
 ## Computational summary
 
 ```{=latex}

@@ -15,6 +15,7 @@ This version matches the current preprint. Crop yield and irrigation come from A
 | `code/champion/04-penalty-mechanism.R` | Step 4. The checks behind Supplementary sections 4 and 5 (why long-run water use is not monotone in the penalty multiplier, and why use rises above the quota after the first year under a multiplier of 1), including Table S4. Needs the decision rules of nine designs from step 2, which are included. About 7 minutes on 8 cores. |
 | `code/05-make-figures-tables.qmd` | Step 5. Makes the other figures and Tables 1 and 2. About a minute. |
 | `code/champion/old-prices-summary.R` | Makes `results/old_prices_design_summary.rds` and `results/price_comparison.rds` from the output folder of a run of step 2 with a corn price of \$4/bu, an irrigation cost of \$6 per acre-inch and a fixed cost of \$600/acre; its first lines list the steps. Not run by `run_all.R`. |
+| `code/champion/grid-step-test.R` | Solves and simulates again, with a balance grid step of 0.05 inch instead of 0.25, the nine designs of Supplementary Table S3, for the check in the Supplementary section *Numerical solution: state grid*. Writes `results/grid_step_test.rds`. About 20 minutes on 9 cores. Not run by `run_all.R`. |
 | `code/champion/R/model.R` | Prices, costs and the discount rate, and the functions used by steps 1, 2 and 4: building the list of choices, solving, simulating. |
 | `code/aquacrop/` | The AquaCrop-OS code that produced the crop tables, with its own README. Not run by `run_all.R`; it needs Python and takes about 10 hours on 18 parallel workers. |
 | `data/raw/champion_qd/` | The crop tables: yield and irrigation of every strategy in each of the 46 weather years without a stopping level (`grid_1980_2025.rds`), the selected strategies (`strategies.csv`), and the selected strategies at each stopping level (`grid_stop_1980_2025.rds`). |
@@ -26,6 +27,7 @@ This version matches the current preprint. Crop yield and irrigation come from A
 | `results/policy_agreement.rds` | Output of step 2: for each design, the share of quota levels at which the decision rules for the first and second allocation periods agree (the convergence check in the Methods). |
 | `results/penalty_mechanism.rds` | Output of step 4. |
 | `results/old_prices_design_summary.rds` | Each design's average water use and profit over years 1 to 30 with a corn price of \$4/bu, an irrigation cost of \$6 per acre-inch and a fixed cost of \$600/acre, for the statement in the Methods that the results are not sensitive to prices, Supplementary Table S6 and Fig. S6. Made by `code/champion/old-prices-summary.R`. |
+| `results/grid_step_test.rds` | Yearly averages of the nine designs of Supplementary Table S3 with grid steps of 0.25 inch (from the main run) and 0.05 inch. Made by `code/champion/grid-step-test.R`. |
 | `run_all.R` | Runs the steps in order. |
 
 There is no step 3.
@@ -91,6 +93,7 @@ In the `.qmd` files each number is an inline expression such as `` `r max_ir_cha
 | Supplementary Fig. S6 | `writing/figures/g_ef_frontier_co_prices.png`, from `results/old_prices_design_summary.rds` | 5 |
 | Supplementary Tables S3 and S4 | `manuscript/preprint_si.qmd`, from `results/simulation/sim_results_all.rds` (Table S3) and `results/penalty_mechanism.rds` (Table S4) | 2 and 4 |
 | Supplementary Tables S6 and S7 | `manuscript/preprint_si.qmd`, from `results/old_prices_design_summary.rds` (Table S6) and `results/price_comparison.rds` (Table S7) | `code/champion/old-prices-summary.R` |
+| Supplementary section *Numerical solution: state grid*, check with a 0.05-inch step | `manuscript/preprint_si.qmd`, from `results/grid_step_test.rds` | `code/champion/grid-step-test.R` |
 | Numbers in the text | `manuscript/preprint_main.qmd`, `manuscript/preprint_si.qmd` | 1, 2, 4 and 5 |
 
 Files ending in `_presentation.png` are larger-font versions for slides.
