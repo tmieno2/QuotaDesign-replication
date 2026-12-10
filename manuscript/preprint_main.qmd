@@ -427,7 +427,7 @@ All code used in this study is publicly available at <https://github.com/tmieno2
 
 # Acknowledgements {.unnumbered}
 
-This work was supported in part by the U.S. Department of Agriculture (USDA), Office of the Chief Economist (OCE). The findings and conclusions in this report are those of the author(s) and should not be construed to represent any official USDA or U.S. Government determination or policy.
+This research was supported in part by the U.S. Department of Agriculture (USDA), Office of the Chief Economist (OCE). The findings and conclusions in this publication are those of the author(s) and should not be construed to represent any official USDA or U.S. Government determination or policy.
 
 # Author contributions {.unnumbered}
 
