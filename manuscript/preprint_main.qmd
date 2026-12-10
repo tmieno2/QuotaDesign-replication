@@ -419,7 +419,7 @@ We also model a single representative producer rather than a district of heterog
 
 # Data availability {.unnumbered}
 
-All data used in this study are publicly available at <https://github.com/tmieno2/QuotaDesign-replication>.
+Daily weather for Champion, Chase County, Nebraska, is from gridMET [@Abatzoglou2013] (<https://www.climatologylab.org/gridmet.html>). Chase County corn yields, used to calibrate the crop model, are from the USDA National Agricultural Statistics Service Quick Stats database (<https://quickstats.nass.usda.gov>). The production cost is from the University of Nebraska-Lincoln's 2026 crop budgets [@unl2026budget]. The quota rules are from the official documents cited in Supplementary Section 1. The weather and yield data as used in this study, the crop model outputs and the simulation results are available at <https://github.com/tmieno2/QuotaDesign-replication>.
 
 # Code availability {.unnumbered}
 
